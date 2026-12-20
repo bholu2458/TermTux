@@ -673,6 +673,7 @@ div.section-card:hover::before {
 .tag {
   display: inline-block;
   padding: 2px 8px;
+  font-family: inherit;
   font-size: var(--font-size-xs);
   color: var(--text-tertiary);
   background: var(--bg-secondary);

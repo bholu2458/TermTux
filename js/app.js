@@ -28,13 +28,13 @@ function escapeSelector(str) {
 }
 
 // Category id from hash (#14) or query (?cat=14) — query form is SEO-indexable
+// Strict digit check ensures numbered heading anchors like #1-installing don't hijack routing.
 function getCategoryId() {
-  const hashId = parseInt(window.location.hash.substring(1), 10);
-  if (hashId && !isNaN(hashId)) return hashId;
+  const hash = window.location.hash.substring(1);
+  if (/^\d+$/.test(hash)) return parseInt(hash, 10);
   try {
     const q = new URLSearchParams(window.location.search).get('cat');
-    const qId = parseInt(q, 10);
-    if (qId && !isNaN(qId)) return qId;
+    if (q && /^\d+$/.test(q)) return parseInt(q, 10);
   } catch (e) { /* ignore */ }
   return null;
 }
@@ -81,7 +81,6 @@ function siblingChapters(id) {
 
 // Command-level entry index: parsed lazily from fetched markdown, cached
 const entryIndex = new Map(); // catId -> [{text, anchor}]
-let entrySearchCache = null;
 
 function slugifyText(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-');
@@ -92,15 +91,19 @@ async function getEntriesFor(cat) {
   try {
     const res = await fetch(`content/${cat.file}`);
     if (!res.ok) throw new Error('fetch failed');
-    const md = (await res.text()).replace(/^---\n[\s\S]*?\n---\n/, '');
+    const md = (await res.text())
+      .replace(/^---\n[\s\S]*?\n---\n/, '')
+      .replace(/\r\n/g, '\n')
+      .replace(/```[\w+-]*\n[\s\S]*?```/gm, '');
     const entries = [];
-    const seen = new Set();
+    const seen = new Map();
     for (const m of md.matchAll(/^#{1,4}\s+(.+)$/gm)) {
       const raw = m[1].replace(/`([^`]+)`/g, '$1').trim();
       if (!raw) continue;
-      const anchor = slugifyText(raw);
-      if (!anchor || seen.has(anchor)) continue;
-      seen.add(anchor);
+      const base = slugifyText(raw) || 'section';
+      const count = seen.get(base) || 0;
+      seen.set(base, count + 1);
+      const anchor = count === 0 ? base : `${base}-${count + 1}`;
       entries.push({ text: raw.slice(0, 80), anchor });
       if (entries.length >= 12) break;
     }
@@ -110,16 +113,6 @@ async function getEntriesFor(cat) {
     entryIndex.set(cat.id, []);
     return [];
   }
-}
-
-async function buildEntrySearchCache() {
-  if (entrySearchCache) return entrySearchCache;
-  const jobs = [];
-  sections.forEach(s => s.categories.forEach(c => jobs.push(getEntriesFor(c).then(es => ({ c, s, es })))));
-  const settled = await Promise.all(jobs);
-  entrySearchCache = [];
-  settled.forEach(({ c, s, es }) => es.forEach(e => entrySearchCache.push({ c, s, entry: e })));
-  return entrySearchCache;
 }
 
 // Initialize
@@ -160,7 +153,7 @@ function renderSidebar() {
     html += `
       <div class="nav-section ${collapsedClass}">
         <button class="nav-section-title" data-section-toggle aria-expanded="${ariaExpanded}">
-          <span>${section.title}</span>
+          <span>${escapeHTML(section.title)}</span>
           <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
         </button>
         <div class="nav-items">
@@ -168,9 +161,9 @@ function renderSidebar() {
 
     section.categories.forEach(cat => {
       html += `
-        <a href="category.html#${cat.id}" class="nav-item" data-id="${cat.id}">
+        <a href="category.html?cat=${cat.id}" class="nav-item" data-id="${cat.id}">
           <svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          ${cat.title}
+          ${escapeHTML(cat.title)}
         </a>
       `;
     });
@@ -265,11 +258,13 @@ async function handleRouting() {
   updateCategoryMeta(category);
   renderChapterNav(id, section);
 
-  // Render tags
+  // Render tags (clickable buttons that filter via search)
   const tagsContainer = document.getElementById('categoryTags');
   if (tagsContainer) {
     if (category.tags && category.tags.length > 0) {
-      tagsContainer.innerHTML = category.tags.map(tag => `<span class="tag">#${escapeHTML(tag)}</span>`).join('');
+      tagsContainer.innerHTML = category.tags
+        .map(tag => `<button type="button" class="tag" data-tag-search="${escapeHTML(tag)}" aria-label="Search tag ${escapeHTML(tag)}">#${escapeHTML(tag)}</button>`)
+        .join('');
       tagsContainer.style.display = 'flex';
     } else {
       tagsContainer.style.display = 'none';
@@ -298,7 +293,7 @@ async function handleRouting() {
       let anchor = null;
       try { anchor = sessionStorage.getItem('termtux-entry-anchor'); sessionStorage.removeItem('termtux-entry-anchor'); } catch (e) { /* ignore */ }
       const frag = window.location.hash.substring(1);
-      if (!anchor && frag && isNaN(parseInt(frag, 10)) && !frag.startsWith('section-')) anchor = frag;
+      if (!anchor && frag && !/^\d+$/.test(frag) && !frag.startsWith('section-')) anchor = frag;
       if (anchor) {
         const target = document.getElementById(CSS.escape ? CSS.escape(anchor) : anchor) || mainContent.querySelector(`[id="${anchor}"]`);
         if (target && target.scrollIntoView) {
@@ -353,7 +348,7 @@ function renderSectionLanding(section) {
   if (tagsContainer) tagsContainer.style.display = 'none';
   if (mainContent) {
     const cards = section.categories.map(c => `
-      <a href="category.html#${c.id}" class="category-card">
+      <a href="category.html?cat=${c.id}" class="category-card">
         <div class="category-card-icon" aria-hidden="true">›</div>
         <div class="category-card-body">
           <h3>${escapeHTML(c.title)}</h3>
@@ -381,27 +376,29 @@ function renderChapterNav(id, section) {
   }
   const setLink = (el, entry, fallback = 'index.html') => {
     if (!el) return;
+    const isPrev = el.id && el.id.includes('Prev');
     if (entry) {
-      el.href = `category.html#${entry.cat.id}`;
+      el.href = `category.html?cat=${entry.cat.id}`;
       const t = el.querySelector('.chapter-footer-title');
       if (t) t.textContent = entry.cat.title;
       el.style.visibility = 'visible';
-      const label = el.id && el.id.includes('Prev') ? entry.cat.title : entry.cat.title;
-      el.setAttribute('aria-label', label);
+      el.setAttribute('aria-label', `${isPrev ? 'Previous' : 'Next'} chapter: ${entry.cat.title}`);
     } else {
+      const fallbackLabel = fallback === 'tools.html' ? 'Interactive Tools' : 'Home Directory';
       el.href = fallback;
       const t = el.querySelector('.chapter-footer-title');
-      if (t) t.textContent = 'Home Directory';
+      if (t) t.textContent = fallbackLabel;
+      el.setAttribute('aria-label', `${isPrev ? 'Previous' : 'Next'}: ${fallbackLabel}`);
     }
   };
   const prevBar = document.getElementById('chapterPrev');
   const nextBar = document.getElementById('chapterNext');
   if (prevBar) {
-    if (prev) { prevBar.href = `category.html#${prev.cat.id}`; prevBar.innerHTML = `‹ ${escapeHTML(prev.cat.title)}`; prevBar.style.visibility = 'visible'; }
+    if (prev) { prevBar.href = `category.html?cat=${prev.cat.id}`; prevBar.innerHTML = `‹ ${escapeHTML(prev.cat.title)}`; prevBar.style.visibility = 'visible'; }
     else { prevBar.href = 'index.html'; prevBar.textContent = '‹ Home'; }
   }
   if (nextBar) {
-    if (next) { nextBar.href = `category.html#${next.cat.id}`; nextBar.innerHTML = `${escapeHTML(next.cat.title)} ›`; nextBar.style.visibility = 'visible'; }
+    if (next) { nextBar.href = `category.html?cat=${next.cat.id}`; nextBar.innerHTML = `${escapeHTML(next.cat.title)} ›`; nextBar.style.visibility = 'visible'; }
     else { nextBar.href = 'tools.html'; nextBar.textContent = 'Tools ›'; }
   }
   if (bar) bar.hidden = false;
@@ -466,7 +463,6 @@ function runSearch(query) {
   const scored = [];
   sections.forEach(s => {
     s.categories.forEach(c => {
-      const hay = `${c.title} ${c.description || ''} ${(c.tags || []).join(' ')}`;
       const score = Math.max(
         fuzzyScore(c.title, q) + 20,
         fuzzyScore(c.description || '', q),
@@ -483,7 +479,7 @@ function runSearch(query) {
     searchResults.innerHTML = `<div class="search-result-item" role="option" aria-selected="false" aria-disabled="true"><div class="search-result-title">No results found</div></div>`;
   } else {
     searchResults.innerHTML = searchMatches.map((m, i) => `
-      <a href="category.html#${m.c.id}" class="search-result-item" role="option" id="search-opt-${i}" aria-selected="false" data-idx="${i}">
+      <a href="category.html?cat=${m.c.id}" class="search-result-item" role="option" id="search-opt-${i}" aria-selected="false" data-idx="${i}">
         <div class="search-result-title">${highlight(m.c.title, q)}</div>
         <div class="search-result-category">${escapeHTML(m.s.title)}${m.c.description ? ` • <span style="font-size: 11px; opacity: 0.8">${highlight(m.c.description, q)}</span>` : ''}</div>
       </a>
@@ -528,7 +524,7 @@ async function enhanceWithEntries(q) {
   const top = entryHits.slice(0, 5);
   if (!top.length) return;
   const html = top.map((m, i) => `
-    <a href="category.html#${m.c.id}" data-entry-link="${m.entry.anchor}" class="search-result-item" role="option" id="search-entry-${i}" aria-selected="false">
+    <a href="category.html?cat=${m.c.id}#${m.entry.anchor}" data-entry-link="${m.entry.anchor}" class="search-result-item" role="option" id="search-entry-${i}" aria-selected="false">
       <div class="search-result-title">${highlight(m.entry.text, q)}</div>
       <div class="search-result-category">${escapeHTML(m.c.title)} • entry</div>
     </a>`).join('');
@@ -571,19 +567,26 @@ function setupEventListeners() {
     }
   });
 
-  // Entry deep-links: jump to heading after chapter loads
+  // Entry deep-links & tag pill search triggers
   document.addEventListener('click', (e) => {
     const entryLink = e.target.closest('[data-entry-link]');
     if (entryLink) {
       try { sessionStorage.setItem('termtux-entry-anchor', entryLink.getAttribute('data-entry-link')); } catch (err) { /* ignore */ }
     }
+    const tagBtn = e.target.closest('[data-tag-search]');
+    if (tagBtn && searchInput) {
+      const tag = tagBtn.getAttribute('data-tag-search') || '';
+      searchInput.value = tag;
+      runSearch(tag);
+      searchInput.focus();
+    }
   });
 
-  // Hash change + query-param aware (ignore in-page entry anchors like #curl)
+  // Hash change + query-param aware (ignore in-page entry anchors like #curl or #1-installing)
   window.addEventListener('hashchange', () => {
     if (!window.location.pathname.includes('category')) return;
     const frag = window.location.hash.substring(1);
-    if (frag && isNaN(parseInt(frag, 10)) && !frag.startsWith('section-')) return;
+    if (frag && !/^\d+$/.test(frag) && !frag.startsWith('section-')) return;
     handleRouting();
     renderSidebar();
     closeSidebar();
@@ -653,14 +656,20 @@ function setupEventListeners() {
       else if (e.key === 'ArrowUp') { e.preventDefault(); moveSearchSelection(-1); }
       else if (e.key === 'Enter' && searchActiveIndex >= 0 && searchMatches[searchActiveIndex]) {
         e.preventDefault();
-        window.location.href = `category.html#${searchMatches[searchActiveIndex].c.id}`;
+        const picked = searchMatches[searchActiveIndex];
+        if (picked.entryAnchor) {
+          try { sessionStorage.setItem('termtux-entry-anchor', picked.entryAnchor); } catch (err) { /* ignore */ }
+          window.location.href = `category.html?cat=${picked.c.id}#${picked.entryAnchor}`;
+        } else {
+          window.location.href = `category.html?cat=${picked.c.id}`;
+        }
         searchResults.classList.remove('active');
       }
     });
 
-    // Close search on click outside
+    // Close search on click outside (ignore tag pills which trigger search)
     document.addEventListener('click', (e) => {
-      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target) && !e.target.closest('[data-tag-search]')) {
         searchResults.classList.remove('active');
         if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
       }

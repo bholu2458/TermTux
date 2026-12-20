@@ -134,7 +134,8 @@ export function renderMarkdown(markdown) {
   });
 
   // 5. Render markdown blocks (headers, blockquotes, lists, links, emphasis)
-  // Headings get slug ids + hover anchors so every command is deep-linkable
+  // Headings get deduplicated slug ids + hover anchors so every command is deep-linkable
+  const seenHeadingIds = new Map();
   const slugify = (s) => String(s || '')
     .replace(/<[^>]+>/g, '')
     .toLowerCase()
@@ -143,14 +144,17 @@ export function renderMarkdown(markdown) {
     .trim()
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-');
+  const uniqueSlug = (text) => {
+    const base = slugify(text) || 'section';
+    const count = seenHeadingIds.get(base) || 0;
+    seenHeadingIds.set(base, count + 1);
+    return count === 0 ? base : `${base}-${count + 1}`;
+  };
   const heading = (level, text) => {
-    const id = slugify(text);
+    const id = uniqueSlug(text);
     return `<h${level} id="${id}">${text}<a class="heading-anchor" href="#${id}" aria-label="Link to this section">#</a></h${level}>`;
   };
-  content = content.replace(/^#### (.*$)/gim, (m, t) => heading(4, t));
-  content = content.replace(/^### (.*$)/gim, (m, t) => heading(3, t));
-  content = content.replace(/^## (.*$)/gim, (m, t) => heading(2, t));
-  content = content.replace(/^# (.*$)/gim, (m, t) => heading(1, t));
+  content = content.replace(/^(#{1,4}) (.*)$/gm, (m, hashes, t) => heading(hashes.length, t));
 
   content = content.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
   content = content.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');

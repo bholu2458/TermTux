@@ -312,6 +312,11 @@ input:focus-visible,
     padding: var(--space-2xl) var(--space-md);
   }
 
+  .page-hero--left {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .search-shortcut {
     display: none;
   }

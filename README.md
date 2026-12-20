@@ -8,7 +8,7 @@ Visit the live site: **[https://termtux.pages.dev](https://termtux.pages.dev)**
 
 ## ⚡ Core Features
 
-- **1,050+ Commands** organized systematically across **78 Categories** and **6 Parent Sections** (from basics to Docker, systemd, SSH, hardware stress testing, and troubleshooting).
+- **880+ Shell Commands** organized systematically across **78 Categories** and **6 Parent Sections** (from basics to Docker, systemd, SSH, hardware stress testing, and troubleshooting).
 - **Interactive Developer Tools:**
   - **chmod Calculator:** Visually toggle file permissions to dynamically compute octal codes (`755`, `600`), symbolic flags (`rwxr-xr-x`), and copy ready-to-run commands.
   - **Crontab Schedule Builder:** Slide selectors to construct cron expressions with real-time natural English translations (e.g. `"Runs: At 02:00 AM, only on Sunday"`).

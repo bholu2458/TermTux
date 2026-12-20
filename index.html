@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TermTux — Linux Commands Reference Guide</title>
-  <meta name="description" content="A comprehensive, searchable reference guide for Linux commands, tools, and troubleshooting. 1,000+ commands across 78 categories with one-click copy.">
+  <meta name="description" content="A comprehensive, searchable reference guide for Linux commands, tools, and troubleshooting. 880+ shell commands across 78 categories with one-click copy.">
   <meta name="keywords" content="linux, commands, terminal, bash, reference, guide, cheatsheet">
   <meta name="author" content="bholu2458">
   <meta name="theme-color" content="#E95420">
@@ -13,7 +13,7 @@
   
   <!-- Open Graph -->
   <meta property="og:title" content="TermTux — Linux Commands Reference">
-  <meta property="og:description" content="1,000+ Linux commands organized across 78 categories. Searchable, copyable, beautiful.">
+  <meta property="og:description" content="880+ Linux shell commands organized across 78 categories. Searchable, copyable, offline-ready.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://termtux.pages.dev">
   <meta property="og:image" content="https://termtux.pages.dev/icon-512.png">
@@ -24,7 +24,7 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="TermTux — Linux Commands Reference">
-  <meta name="twitter:description" content="1,050+ Linux commands across 78 categories. Searchable, copyable, offline-ready.">
+  <meta name="twitter:description" content="880+ Linux shell commands across 78 categories. Searchable, copyable, offline-ready.">
   <meta name="twitter:image" content="https://termtux.pages.dev/icon-512.png">
   
   <!-- Favicon (Ubuntu orange circle) -->
@@ -40,7 +40,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
   
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebSite","name":"TermTux","url":"https://termtux.pages.dev/","description":"Searchable Linux commands reference with 1,050+ commands across 78 categories.","potentialAction":{"@type":"SearchAction","target":"https://termtux.pages.dev/category.html?cat={query}","query-input":"required name=query"}}
+  {"@context":"https://schema.org","@type":"WebSite","name":"TermTux","url":"https://termtux.pages.dev/","description":"Searchable Linux commands reference with 880+ shell commands across 78 categories."}
   </script>
   
   <link rel="stylesheet" href="css/yaru-tokens.css">
@@ -120,7 +120,7 @@
       <!-- Hero -->
       <section class="page-hero fade-in-up" aria-labelledby="hero-title">
         <h1 id="hero-title">Linux Commands Directory</h1>
-        <p>A comprehensive, searchable reference guide for Linux commands, tools, and fixes. <strong>1,050+ commands</strong> across <strong>78 categories</strong>.</p>
+        <p>A comprehensive, searchable reference guide for Linux commands, tools, and fixes. <strong>880+ shell commands</strong> across <strong>78 categories</strong>.</p>
         
         <div class="stats-bar" style="justify-content: center; border: none; margin-top: var(--space-xl)">
           <div class="stat-item">
@@ -128,7 +128,7 @@
             <div class="stat-label">Categories</div>
           </div>
           <div class="stat-item">
-            <div class="stat-value">1,050+</div>
+            <div class="stat-value">880+</div>
             <div class="stat-label">Commands</div>
           </div>
           <div class="stat-item">
@@ -183,7 +183,7 @@
     sections.forEach((section, idx) => {
       const visible = section.categories.slice(0, 5);
       const remaining = section.categories.length - visible.length;
-      const topics = visible.map(c => `<li><a class="section-topic-link" href="category.html#${c.id}"><span aria-hidden="true">›</span> ${esc(c.title)}</a></li>`).join('');
+      const topics = visible.map(c => `<li><a class="section-topic-link" href="category.html?cat=${c.id}"><span aria-hidden="true">›</span> ${esc(c.title)}</a></li>`).join('');
       html += `
         <div class="section-card fade-in-up stagger-${idx+1}">
           <div class="section-card-icon" aria-hidden="true">${section.icon}</div>

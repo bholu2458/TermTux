@@ -169,6 +169,14 @@
     .output-box {
       margin-top: var(--space-sm);
     }
+    .output-label {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-xs);
+    }
     .output-info {
       font-size: var(--font-size-xs);
       color: var(--text-secondary);
@@ -235,7 +243,7 @@
         </button>
       </header>
 
-      <div class="container fade-in">
+      <div class="content-body fade-in">
         <!-- Hero -->
         <section class="page-hero page-hero--left">
           <h1>Interactive Linux Tools</h1>
@@ -372,7 +380,7 @@
             <div class="output-box">
               <div class="output-label">Cron Expression & Explanation</div>
               <div class="output-info" id="cron-info">
-                Runs: <strong>At 02:00 AM, only on Sunday</strong>
+                Runs: <strong>At 02:00 AM, every day</strong>
               </div>
               <div class="command-block">
                 <div class="command-block-header">
@@ -475,7 +483,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="systemd-user">Run As User</label>
-                <input type="text" id="systemd-user" class="form-input" value="bholu">
+                <input type="text" id="systemd-user" class="form-input" value="ubuntu">
               </div>
               <div class="form-group">
                 <label for="systemd-restart">Restart Policy</label>
@@ -493,12 +501,17 @@
 
             <div class="form-group">
               <label for="systemd-dir">Working Directory</label>
-              <input type="text" id="systemd-dir" class="form-input" value="/home/bholu/myapp">
+              <input type="text" id="systemd-dir" class="form-input" value="/home/ubuntu/myapp">
             </div>
 
             <div class="form-group">
               <label for="systemd-exec">ExecStart (Execution Command)</label>
-              <input type="text" id="systemd-exec" class="form-input" value="/usr/bin/node /home/bholu/myapp/server.js">
+              <input type="text" id="systemd-exec" class="form-input" value="/usr/bin/node /home/ubuntu/myapp/server.js">
+            </div>
+
+            <div class="form-group">
+              <label for="systemd-env">Environment Variable (Optional)</label>
+              <input type="text" id="systemd-env" class="form-input" value="" placeholder="e.g. NODE_ENV=production">
             </div>
 
             <div class="form-group">
@@ -742,7 +755,16 @@
       const pathVal = document.getElementById('cron-path').value.trim() || '/home/user/backup.sh';
 
       const exp = `${m} ${h} ${dom} ${mon} ${dow}`;
-      document.getElementById('cron-info').innerHTML = parseCronExplain(m, h, dom, mon, dow);
+      const cronInfo = document.getElementById('cron-info');
+      const explained = parseCronExplain(m, h, dom, mon, dow);
+      if (explained.startsWith('Runs: ')) {
+        cronInfo.textContent = 'Runs: ';
+        const strong = document.createElement('strong');
+        strong.textContent = explained.slice(6);
+        cronInfo.appendChild(strong);
+      } else {
+        cronInfo.textContent = explained;
+      }
       document.getElementById('cron-command').textContent = `${exp} ${pathVal}`;
     }
 
@@ -856,21 +878,23 @@
     });
 
     // ─── Systemd Service Unit Generator Logic ───
-    const systemdFields = ['systemd-name', 'systemd-desc', 'systemd-user', 'systemd-restart', 'systemd-sec', 'systemd-dir', 'systemd-exec', 'systemd-after'];
+    const systemdFields = ['systemd-name', 'systemd-desc', 'systemd-user', 'systemd-restart', 'systemd-sec', 'systemd-dir', 'systemd-exec', 'systemd-env', 'systemd-after'];
 
     function updateSystemd() {
       let name = document.getElementById('systemd-name').value.trim() || 'myapp.service';
       if (!name.endsWith('.service')) name += '.service';
       const desc = document.getElementById('systemd-desc').value.trim() || 'My Application Background Service';
-      const user = document.getElementById('systemd-user').value.trim() || 'user';
+      const user = document.getElementById('systemd-user').value.trim() || 'ubuntu';
       const restart = document.getElementById('systemd-restart').value;
       const sec = document.getElementById('systemd-sec').value.trim() || '5s';
-      const dir = document.getElementById('systemd-dir').value.trim() || '/home/user/myapp';
-      const exec = document.getElementById('systemd-exec').value.trim() || '/usr/bin/node /home/user/myapp/server.js';
+      const dir = document.getElementById('systemd-dir').value.trim() || '/home/ubuntu/myapp';
+      const exec = document.getElementById('systemd-exec').value.trim() || '/usr/bin/node /home/ubuntu/myapp/server.js';
+      const env = document.getElementById('systemd-env').value.trim();
       const after = document.getElementById('systemd-after').value;
 
       document.getElementById('systemd-file-preview').textContent = name;
-      
+
+      const envLine = env ? `\nEnvironment=${env}` : '';
       const unitContent = `[Unit]
 Description=${desc}
 After=${after}
@@ -881,8 +905,7 @@ User=${user}
 WorkingDirectory=${dir}
 ExecStart=${exec}
 Restart=${restart}
-RestartSec=${sec}
-Environment=NODE_ENV=production
+RestartSec=${sec}${envLine}
 
 [Install]
 WantedBy=multi-user.target`;
@@ -910,7 +933,11 @@ WantedBy=multi-user.target`;
       const key = document.getElementById('ssh-key').value.trim() || '~/.ssh/id_ed25519';
       const forward = document.getElementById('ssh-forward').value;
 
-      document.getElementById('ssh-info').innerHTML = `Connect via: <code>ssh ${alias}</code>`;
+      const sshInfo = document.getElementById('ssh-info');
+      sshInfo.textContent = 'Connect via: ';
+      const sshCode = document.createElement('code');
+      sshCode.textContent = `ssh ${alias}`;
+      sshInfo.appendChild(sshCode);
 
       const configContent = `Host ${alias}
     HostName ${host}
@@ -991,6 +1018,15 @@ WantedBy=multi-user.target`;
     updateTar();
     updateSystemd();
     updateSsh();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service Worker registered.'))
+          .catch(err => console.error('Service Worker registration failed:', err));
+      });
+    }
   </script>
 </body>
 </html>
