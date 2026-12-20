@@ -196,10 +196,14 @@ function updateCrontab() {
   valMsg.hidden = !firstErr;
 
   const info = document.getElementById('cron-info');
-  info.textContent = 'Runs: ';
-  const strong = document.createElement('strong');
-  strong.textContent = explainCron(vals[0], vals[1], vals[2], vals[3], vals[4]);
-  info.appendChild(strong);
+  if (firstErr) {
+    info.textContent = 'Invalid schedule — fix the highlighted field above.';
+  } else {
+    info.textContent = 'Runs: ';
+    const strong = document.createElement('strong');
+    strong.textContent = explainCron(vals[0], vals[1], vals[2], vals[3], vals[4]);
+    info.appendChild(strong);
+  }
   info.classList.toggle('warning', Boolean(firstErr));
 
   setCodeOutput('cron-command', `${vals.join(' ')} ${pathVal}`, 'cron');

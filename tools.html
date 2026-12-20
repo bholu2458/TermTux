@@ -35,10 +35,11 @@
     (function() {
       try {
         const saved = localStorage.getItem('theme');
+        const isDark = saved ? saved === 'dark' : Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (saved) document.documentElement.setAttribute('data-theme', saved);
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        else if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta && isDark) meta.setAttribute('content', '#0F0E13');
       } catch (e) {}
     })();
   </script>
@@ -71,7 +72,7 @@
       <div class="sidebar-footer">
         <div class="sidebar-footer-row">
           <span class="status-pill" id="offlineStatus"><span class="status-dot" aria-hidden="true"></span><span>Offline Ready</span></span>
-          <span style="font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);">v1.0</span>
+          <span class="version-tag">v1.0</span>
         </div>
         <a href="https://github.com/bholu2458/TermTux" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="View source on GitHub">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"></path></svg>
@@ -113,8 +114,9 @@
           <span class="current">Interactive Tools</span>
         </nav>
 
-        <section class="page-hero page-hero--left">
-          <h1>Interactive Linux Tools</h1>
+        <section class="page-hero page-hero--tools surface-hero fade-in-up" aria-labelledby="tools-hero-title">
+          <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>5 Interactive Generators • 100% Client-Side</div>
+          <h1 id="tools-hero-title">Interactive Linux Tools</h1>
           <p>Build exact permissions, cron schedules, archives, systemd units, and SSH configs with live syntax-highlighted output.</p>
         </section>
 
@@ -154,7 +156,7 @@
                   <div class="perm-matrix-head">Read (4)</div>
                   <div class="perm-matrix-head">Write (2)</div>
                   <div class="perm-matrix-head">Exec (1)</div>
-                  <div class="perm-matrix-head" style="text-align:right;">Sum</div>
+                  <div class="perm-matrix-head text-right">Sum</div>
 
                   <div class="perm-matrix-rowlabel">Owner</div>
                   <button type="button" class="perm-bit-btn active" data-bit="ur" aria-pressed="true" aria-label="Owner read">r</button>
@@ -175,12 +177,12 @@
                   <div class="perm-row-sum" id="chmod-sum-o">5</div>
                 </div>
 
-                <div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;">
-                  <div class="form-group" style="flex:1;min-width:200px;">
+                <div class="chmod-path-row">
+                  <div class="form-group chmod-path-group">
                     <label for="chmod-path">File or Directory Path</label>
                     <input type="text" id="chmod-path" class="form-input" value="script.sh" placeholder="e.g. script.sh, ~/.ssh/id_ed25519">
                   </div>
-                  <label class="checkbox-label" style="height:38px;padding:0 4px;"><input type="checkbox" id="chmod-recursive"> Recursive (<code>-R</code>)</label>
+                  <label class="checkbox-label chmod-recursive-label"><input type="checkbox" id="chmod-recursive"> Recursive (<code>-R</code>)</label>
                 </div>
               </div>
 
@@ -453,7 +455,7 @@
                   </div>
                   <pre><code id="systemd-command"></code></pre>
                 </div>
-                <div class="output-label" style="margin-top:4px;">Reload &amp; Enable</div>
+                <div class="output-label mt-xs">Reload &amp; Enable</div>
                 <div class="command-block">
                   <div class="command-block-header">
                     <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>

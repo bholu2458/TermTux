@@ -13,8 +13,6 @@
   --yaru-orange-dark:      #C23C10;
   --yaru-orange-soft:      rgba(233, 84, 32, 0.10);
   --yaru-orange-border:    rgba(233, 84, 32, 0.28);
-  --yaru-aubergine:        #2C001E;
-  --yaru-aubergine-light:  #5E2750;
   --yaru-canonical-purple: #77216F;
   --yaru-purple-soft:      rgba(119, 33, 111, 0.10);
 
@@ -29,8 +27,6 @@
   --bg-hover:              rgba(233, 84, 32, 0.06);
   --bg-hover-neutral:      rgba(24, 22, 21, 0.045);
   --bg-active:             rgba(233, 84, 32, 0.11);
-  --bg-badge:              rgba(233, 84, 32, 0.10);
-  --bg-badge-purple:       rgba(119, 33, 111, 0.09);
   --bg-search:             #F2F0EB;
   --bg-overlay:            rgba(24, 16, 22, 0.48);
 
@@ -38,7 +34,6 @@
   --text-primary:          #181615;
   --text-secondary:        #4E4944;
   --text-tertiary:         #6B655E;
-  --text-inverse:          #FFFFFF;
   --text-link:             #C94213;
   --text-link-hover:       #9E320C;
 
@@ -50,13 +45,10 @@
 
   /* ─── Status / Semantic ─── */
   --color-success:         #15803D;
-  --bg-success:            rgba(21, 128, 61, 0.10);
   --color-warning:         #B45309;
   --bg-warning:            rgba(245, 158, 11, 0.11);
   --color-danger:          #B91C1C;
   --bg-danger:             rgba(239, 68, 68, 0.09);
-  --color-info:            #1D4ED8;
-  --bg-info:               rgba(59, 130, 246, 0.09);
 
   /* ─── Elevation Shadows ─── */
   --shadow-xs:             0 1px 2px rgba(24, 22, 21, 0.04);
@@ -89,29 +81,21 @@
   --font-size-xs:          0.75rem;    /* 12px */
   --font-size-sm:          0.84375rem; /* 13.5px */
   --font-size-base:        0.9375rem;  /* 15px */
-  --font-size-md:          1.0625rem;  /* 17px */
   --font-size-lg:          1.25rem;    /* 20px */
-  --font-size-xl:          1.5rem;     /* 24px */
-  --font-size-2xl:         2rem;       /* 32px */
-  --font-size-3xl:         2.5rem;     /* 40px */
 
-  --font-weight-light:     300;
   --font-weight-normal:    400;
   --font-weight-medium:    500;
   --font-weight-bold:      700;
 
-  --line-height-tight:     1.2;
   --line-height-normal:    1.62;
   --line-height-relaxed:   1.76;
 
   /* ─── Spacing ─── */
-  --space-xs:              0.25rem;   /* 4px */
   --space-sm:              0.5rem;    /* 8px */
   --space-md:              1rem;      /* 16px */
   --space-lg:              1.5rem;    /* 24px */
   --space-xl:              2rem;      /* 32px */
   --space-2xl:             3rem;      /* 48px */
-  --space-3xl:             4rem;      /* 64px */
 
   /* ─── Radius ─── */
   --radius-xs:             4px;
@@ -127,8 +111,6 @@
   --transition-slow:       340ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* ─── Z-Index Scale ─── */
-  --z-base:                1;
-  --z-dropdown:            100;
   --z-sticky:              200;
   --z-bottom-nav:          240;
   --z-overlay:             299;
@@ -140,7 +122,6 @@
   --sidebar-width:         308px;
   --toc-width:             228px;
   --header-height:         60px;
-  --max-content-width:     820px;
   --content-padding:       clamp(16px, 3.5vw, 48px);
 }
 
@@ -165,15 +146,12 @@
   --bg-hover:              rgba(240, 100, 53, 0.11);
   --bg-hover-neutral:      rgba(255, 255, 255, 0.055);
   --bg-active:             rgba(240, 100, 53, 0.18);
-  --bg-badge:              rgba(240, 100, 53, 0.15);
-  --bg-badge-purple:       rgba(192, 132, 252, 0.14);
   --bg-search:             #1A1723;
   --bg-overlay:            rgba(4, 3, 8, 0.72);
 
   --text-primary:          #F2EFF6;
   --text-secondary:        #B6B0C2;
   --text-tertiary:         #8F889E;
-  --text-inverse:          #0F0E13;
   --text-link:             #FF865B;
   --text-link-hover:       #FFA584;
 
@@ -183,13 +161,10 @@
   --border-focus:          #F06435;
 
   --color-success:         #4ADE80;
-  --bg-success:            rgba(74, 222, 128, 0.13);
   --color-warning:         #FBBF24;
   --bg-warning:            rgba(251, 191, 36, 0.12);
   --color-danger:          #F87171;
   --bg-danger:             rgba(248, 113, 113, 0.13);
-  --color-info:            #60A5FA;
-  --bg-info:               rgba(96, 165, 250, 0.12);
 
   --shadow-xs:             0 1px 2px rgba(0, 0, 0, 0.28);
   --shadow-sm:             0 2px 6px rgba(0, 0, 0, 0.32);

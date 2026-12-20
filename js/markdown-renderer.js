@@ -42,7 +42,7 @@ export function emitToast(message) {
 }
 
 // Single-pass, XSS-safe tokenizer operating strictly on already-HTML-escaped code
-const SHELL_CMDS = /^(sudo|apt|apt-get|apt-cache|dpkg|snap|flatpak|systemctl|journalctl|systemd-analyze|service|ssh|ssh-keygen|ssh-copy-id|ssh-add|ssh-agent|scp|rsync|curl|wget|ping|dig|nslookup|ip|ss|netstat|nmap|nmcli|lsof|tcpdump|ufw|firewall-cmd|iptables|docker|docker-compose|podman|git|python3?|pip3?|node|npm|npx|java|javac|tar|gzip|gunzip|zip|unzip|chmod|chown|chgrp|umask|ls|cd|pwd|cp|mv|rm|mkdir|rmdir|touch|cat|head|tail|less|more|nano|vim|grep|egrep|sed|awk|cut|sort|uniq|wc|tr|jq|find|locate|which|whereis|man|info|kill|killall|pkill|ps|top|htop|free|df|du|lsblk|blkid|mount|umount|fdisk|mkfs|fsck|swapon|swapoff|crontab|at|watch|env|export|source|echo|printf|tee|xargs|tmux|gpg|openssl|sha256sum|md5sum|stress-ng|glmark2-wayland|glmark2-x11|sensors|turbostat|rfkill|pactl|aplay|lsmod|modprobe|sysctl|chroot|grub-install|update-grub|reboot|shutdown|poweroff|timedatectl|hostnamectl|uname|dmidecode|lscpu|lspci|lsusb|iostat|vmstat|sar|for|in|do|done|if|then|else|fi|while|case|esac)$/;
+const SHELL_CMDS = /^(sudo|apt|apt-get|apt-cache|dpkg|snap|flatpak|systemctl|journalctl|systemd-analyze|systemd-inhibit|service|ssh|ssh-keygen|ssh-copy-id|ssh-add|ssh-agent|scp|rsync|curl|wget|ping|host|traceroute|iperf3|dig|nslookup|ip|ss|netstat|nmap|nmcli|lsof|tcpdump|ufw|firewall-cmd|iptables|docker|docker-compose|podman|git|python3?|pip3?|node|npm|npx|nvm|java|javac|code|libreoffice|vlc|gimp|gnome-screenshot|xdg-open|gio|tldr|pulseaudio|arecord|aplay|pactl|xrandr|tar|gzip|gunzip|zip|unzip|chmod|chown|chgrp|setfacl|getfacl|umask|passwd|ls|cd|pwd|cp|mv|rm|mkdir|rmdir|touch|cat|head|tail|less|more|nano|vim|grep|egrep|sed|awk|cut|sort|uniq|wc|tr|jq|base64|find|locate|which|whereis|man|info|kill|killall|pkill|pgrep|nohup|ps|top|htop|free|df|du|ncdu|lsblk|blkid|mount|umount|fdisk|mkfs|fsck|swapon|swapoff|crontab|at|watch|env|export|source|echo|printf|tee|xargs|tmux|gpg|openssl|sha256sum|md5sum|stress-ng|glmark2-wayland|glmark2-x11|sensors|turbostat|rfkill|lsmod|modprobe|modinfo|dmesg|sysctl|chroot|grub-install|update-grub|update-initramfs|reboot|shutdown|poweroff|uptime|ulimit|chronyc|timedatectl|hostnamectl|notify-send|uname|dmidecode|lscpu|lspci|lsusb|iostat|vmstat|sar|read|set|exit|for|in|do|done|if|then|else|fi|while|case|esac)$/;
 
 export function highlightCode(rawEscaped, lang = 'bash') {
   const l = (lang || 'bash').toLowerCase();
@@ -249,7 +249,7 @@ export function renderMarkdown(markdown) {
       const m = line.match(/^[ ]*(?:[-*]|\d+\.)\s+(.*)$/);
       const text = m ? m[1] : line.trim();
       const isNested = /^[ ]{2,}/.test(line);
-      return isNested ? `<li class="nested-li" style="margin-left: 20px;">${text}</li>` : `<li>${text}</li>`;
+      return isNested ? `<li class="nested-li">${text}</li>` : `<li>${text}</li>`;
     }).join('\n');
     const tag = firstIsOrdered ? 'ol' : 'ul';
     return `<${tag}>\n${items}\n</${tag}>\n`;

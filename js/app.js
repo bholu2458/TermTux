@@ -36,6 +36,7 @@ let paletteScope = 'all';
 let paletteItems = [];
 let paletteActiveIdx = -1;
 let paletteDebounce = null;
+let paletteReturnFocus = null;
 let tocScrollCleanup = null;
 
 // Entry index cache: catId -> [{text, anchor}]
@@ -240,7 +241,7 @@ function renderSidebar(filterQuery = '') {
         <span class="nav-item-text">Interactive Tools</span>
         <span class="nav-item-pill">${INTERACTIVE_TOOLS.length}</span>
       </a>
-      <button type="button" class="nav-item" data-open-palette="saved" style="width:100%;border:none;background:none;font-family:inherit;text-align:left;cursor:pointer;">
+      <button type="button" class="nav-item nav-item-btn" data-open-palette="saved">
         <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         <span class="nav-item-text">Saved Guides</span>
         <span class="nav-item-pill" id="navSavedCount" ${saved.length ? '' : 'hidden'}>${saved.length}</span>
@@ -332,7 +333,7 @@ function renderPersonalShelf() {
     return `
       <a href="category.html?cat=${category.id}" class="shelf-card">
         <span class="shelf-card-badge">${icon}</span>
-        <span style="min-width:0;">
+        <span class="min-w-0">
           <div class="shelf-card-title">${escapeHTML(category.title)}</div>
           <div class="shelf-card-meta">${kind === 'saved' ? 'Saved' : 'Recent'} • ${escapeHTML(section.title)}</div>
         </span>
@@ -353,7 +354,7 @@ function renderPersonalShelf() {
   shelf.innerHTML = `
     <div class="block-head">
       <h2>Jump Back In</h2>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div class="shelf-actions">
         <button type="button" class="btn btn-ghost" data-open-palette="saved">View all saved</button>
         <button type="button" class="btn btn-ghost" data-clear-recent>Clear recent</button>
       </div>
@@ -470,10 +471,10 @@ async function handleRouting() {
   if (mainContent) {
     mainContent.innerHTML = `
       <div class="skeleton skeleton-title"></div>
-      <div class="skeleton skeleton-line" style="width: 82%"></div>
-      <div class="skeleton skeleton-line" style="width: 64%"></div>
+      <div class="skeleton skeleton-line skeleton-w-82"></div>
+      <div class="skeleton skeleton-line skeleton-w-64"></div>
       <div class="skeleton skeleton-block"></div>
-      <div class="skeleton skeleton-line" style="width: 75%"></div>
+      <div class="skeleton skeleton-line skeleton-w-75"></div>
       <div class="skeleton skeleton-block"></div>
     `;
   }
@@ -612,7 +613,10 @@ function buildOutlineAndToc() {
       if (id === currentActiveId) return;
       currentActiveId = id;
       tocList.querySelectorAll('.toc-link').forEach(link => {
-        link.classList.toggle('active', link.getAttribute('data-toc-for') === id);
+        const isCurrent = link.getAttribute('data-toc-for') === id;
+        link.classList.toggle('active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
     };
     let spyTicking = false;
@@ -687,7 +691,7 @@ function renderSectionLanding(section) {
     if (!grid) return;
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No matching chapters</h3><p>Try a different keyword or clear the filter.</p></div>`;
+      grid.innerHTML = `<div class="empty-state empty-span-full"><h3>No matching chapters</h3><p>Try a different keyword or clear the filter.</p></div>`;
       return;
     }
 
@@ -711,7 +715,7 @@ function renderSectionLanding(section) {
 
   if (mainContent) {
     mainContent.innerHTML = `
-      <div class="section-header-card">
+      <div class="section-header-card surface-hero">
         <div class="section-header-top">
           <div class="section-card-icon" aria-hidden="true">${section.icon}</div>
           <div>
@@ -866,6 +870,7 @@ function setPaletteScope(scope) {
 
 function openPalette(initialScope = 'all', initialQuery = '') {
   mountPalette();
+  paletteReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   setPaletteScope(initialScope);
   paletteInput.value = initialQuery;
   paletteClear.hidden = initialQuery.length === 0;
@@ -879,6 +884,10 @@ function closePalette() {
   if (!paletteBackdrop) return;
   paletteBackdrop.classList.remove('open');
   document.body.style.overflow = '';
+  if (paletteReturnFocus && paletteReturnFocus.isConnected) {
+    paletteReturnFocus.focus();
+  }
+  paletteReturnFocus = null;
 }
 
 function activatePaletteItem(item) {
@@ -1282,6 +1291,23 @@ function setupEventListeners() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openPalette('all');
+      return;
+    }
+
+    if (e.key === 'Tab' && paletteBackdrop && paletteBackdrop.classList.contains('open')) {
+      const focusable = Array.from(paletteBackdrop.querySelectorAll('button:not([hidden]):not([disabled]), input:not([disabled]), a[href]'))
+        .filter(el => el.offsetParent !== null);
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
       return;
     }
 

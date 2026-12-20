@@ -25,20 +25,26 @@
     (function() {
       try {
         const saved = localStorage.getItem('theme');
+        const isDark = saved ? saved === 'dark' : Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (saved) document.documentElement.setAttribute('data-theme', saved);
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        else if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta && isDark) meta.setAttribute('content', '#0F0E13');
       } catch (e) {}
     })();
   </script>
 </head>
 <body>
+  <button type="button" class="icon-btn theme-toggle error-theme-btn" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+    <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+    <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+  </button>
+
   <main class="error-shell">
-    <div class="error-card fade-in-up">
+    <div class="error-card surface-hero fade-in-up">
       <div class="error-code" aria-hidden="true">404</div>
-      <h1 style="font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;">Page not found</h1>
-      <p style="color:var(--text-secondary);font-size:var(--font-size-sm);">That guide or command URL doesn't exist. Jump back to the directory or search directly.</p>
+      <h1 class="error-title">Page not found</h1>
+      <p class="error-desc">That guide or command URL doesn't exist. Jump back to the directory or search directly.</p>
 
       <div class="error-terminal" aria-label="Example terminal output">
         <div><span class="prompt">user@termtux:~$</span> cat ./requested-page</div>
@@ -61,5 +67,12 @@
   </main>
 
   <script type="module" src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW registration failed:', err));
+      });
+    }
+  </script>
 </body>
 </html>
