@@ -1,4 +1,4 @@
-const CACHE_NAME = 'termtux-cache-v13';
+const CACHE_NAME = 'termtux-cache-v17';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const PRECACHE_ASSETS = [
   './js/categories.js',
   './js/markdown-renderer.js',
   './js/app.js',
+  './js/tools.js',
   './content/getting-started/01-linux-installation.md',
   './content/system-logs-admin/01-system-logs.md',
   './content/system-logs-admin/02-system-health.md',

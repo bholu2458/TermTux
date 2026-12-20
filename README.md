@@ -8,16 +8,13 @@ Visit the live site: **[https://termtux.pages.dev](https://termtux.pages.dev)**
 
 ## ⚡ Core Features
 
-- **880+ Shell Commands** organized systematically across **78 Categories** and **6 Parent Sections** (from basics to Docker, systemd, SSH, hardware stress testing, and troubleshooting).
-- **Interactive Developer Tools:**
-  - **chmod Calculator:** Visually toggle file permissions to dynamically compute octal codes (`755`, `600`), symbolic flags (`rwxr-xr-x`), and copy ready-to-run commands.
-  - **Crontab Schedule Builder:** Slide selectors to construct cron expressions with real-time natural English translations (e.g. `"Runs: At 02:00 AM, only on Sunday"`).
-  - **tar Archiver Builder:** Visually build compress, extract, and file-listing commands with detailed breakdowns of cryptic flag arguments (`-czvf` vs `-xzvf`).
-  - **Systemd Service Unit Generator:** Generate robust systemd `.service` files with restart policies, execution privileges, and dependencies.
-  - **SSH Client Config Builder:** Construct clean `~/.ssh/config` connection aliases with custom keys, ports, and keepalive intervals.
-- **Fuzzy Search Engine:** Tap `Ctrl + K` (or `Cmd + K`) from anywhere to search commands, descriptions, or tags instantly. Press `Escape` to close and clear.
-- **Progressive Web App (PWA):** Installs directly as a standalone app on your Desktop or Mobile home screen with complete **offline functionality** powered by Service Worker caching.
-- **Visual Excellence:** High-contrast Dark and Light modes featuring smooth micro-animations, vestibular motion controls (`prefers-reduced-motion`), and responsive design for mobile, tablet, and widescreen layouts.
+- **880+ Shell Commands** organized systematically across **78 Chapters** in **6 Section Subfolders** (from basics to Docker, systemd, SSH, hardware stress testing, and troubleshooting).
+- **Command Palette (`Ctrl+K` / `Cmd+K` / `/`):** Instant scoped fuzzy search across chapters, commands/headings, interactive tools, and saved guides, with keyboard navigation (`↑`/`↓`, `↵`, `Esc`).
+- **Bookmarks & Recently Viewed:** Save any guide (`Save` button or press `B`), filter saved chapters in the sidebar/section index, and jump back in from the home shelf (stored locally via `localStorage`).
+- **Docs Reader Experience:** Sticky desktop "On this page" table of contents with scroll-spy, reading time & block counts, copyable deep-link anchors, `Wrap` toggle on terminal code blocks, toast feedback, chapter keyboard shortcuts (`[` / `]`), and print stylesheet.
+- **Interactive Developer Tools Workbench (`tools.html`):** Tabbed/filterable generators (`chmod` with presets & `-R`, `crontab` with presets & validation, `tar` with `xz` & flag chips, `systemd` with templates & enable command, `ssh` config builder with port validation).
+- **Progressive Web App (PWA):** Installs directly as a standalone app with offline caching via Service Worker, live online/offline indicator, and `prefers-reduced-motion` support.
+- **Yaru+ Light & Dark Themes:** Warm paper light theme and deep aubergine-slate dark theme with WCAG AA+ contrast, sidebar live filter, and 5-tab mobile bottom nav.
 
 ---
 
@@ -32,7 +29,8 @@ TermTux/
 ├── js/
 │   ├── categories.js     # Registry mapping categories, descriptions, & search tags
 │   ├── markdown-renderer.js # Regex-based custom markdown-to-HTML parser
-│   └── app.js            # Router, search engine, theme manager, and dynamic rendering
+│   ├── app.js            # Router, command palette, bookmarks, theme, TOC scroll-spy
+│   └── tools.js          # Tabbed generators logic, presets, and live validation
 ├── tools.html            # Interactive chmod/cron/tar generators dashboard
 ├── index.html            # Main site entrypoint and search hub
 ├── category.html         # Template page for documentation rendering

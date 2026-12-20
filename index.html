@@ -4,14 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TermTux — Linux Commands Reference Guide</title>
-  <meta name="description" content="A comprehensive, searchable reference guide for Linux commands, tools, and troubleshooting. 880+ shell commands across 78 categories with one-click copy.">
-  <meta name="keywords" content="linux, commands, terminal, bash, reference, guide, cheatsheet">
+  <meta name="description" content="A comprehensive, searchable reference guide for Linux commands, tools, and troubleshooting. 880+ shell commands across 78 categories with one-click copy and offline PWA support.">
+  <meta name="keywords" content="linux, commands, terminal, bash, ubuntu, reference, guide, cheatsheet, chmod, crontab, tar, systemd, ssh">
   <meta name="author" content="bholu2458">
   <meta name="theme-color" content="#E95420">
   <link rel="canonical" href="https://termtux.pages.dev/index.html">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
-  
-  <!-- Open Graph -->
+
   <meta property="og:title" content="TermTux — Linux Commands Reference">
   <meta property="og:description" content="880+ Linux shell commands organized across 78 categories. Searchable, copyable, offline-ready.">
   <meta property="og:type" content="website">
@@ -19,194 +18,345 @@
   <meta property="og:image" content="https://termtux.pages.dev/icon-512.png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="TermTux logo — orange circle with T">
+  <meta property="og:image:alt" content="TermTux logo">
 
-  <!-- Twitter -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="TermTux — Linux Commands Reference">
   <meta name="twitter:description" content="880+ Linux shell commands across 78 categories. Searchable, copyable, offline-ready.">
   <meta name="twitter:image" content="https://termtux.pages.dev/icon-512.png">
-  
-  <!-- Favicon (Ubuntu orange circle) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E95420'/><text x='50' y='68' font-size='50' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>T</text></svg>" type="image/svg+xml">
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
 
-  <!-- Fonts: preconnect + non-blocking (replaces CSS @import) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
-  
+
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","name":"TermTux","url":"https://termtux.pages.dev/","description":"Searchable Linux commands reference with 880+ shell commands across 78 categories."}
   </script>
-  
+
   <link rel="stylesheet" href="css/yaru-tokens.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/animations.css">
 
-  <!-- Prevent FOUC on dark mode -->
   <script>
     (function() {
       try {
         const saved = localStorage.getItem('theme');
-        if (saved) {
-          document.documentElement.setAttribute('data-theme', saved);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) { /* storage unavailable: fall back to light */ }
+      } catch (e) {}
     })();
   </script>
 </head>
 <body>
-
-  <a href="#main" class="sr-only" style="position:absolute;top:-100px;left:0;z-index:9999;background:var(--yaru-orange);color:white;padding:8px 16px;font-size:14px;" onfocus="this.style.top='0'" onblur="this.style.top='-100px'">Skip to main content</a>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
   <div class="app-shell">
-    
-    <!-- Sidebar Overlay for Mobile -->
     <div class="sidebar-overlay" role="presentation"></div>
-    
-    <!-- Sidebar -->
+
     <aside class="sidebar" aria-label="Category navigation">
-      <div class="sidebar-header">
-        <svg class="sidebar-logo" viewBox="0 0 24 24" fill="none" stroke="var(--yaru-orange)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"></path><path d="M2 12h20"></path></svg>
-        <div>
+      <a href="index.html" class="sidebar-header" aria-label="TermTux Home">
+        <svg class="sidebar-logo" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#E95420"/>
+          <path d="M11 13l5 5-5 5M19 23h6" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="sidebar-brand">
           <div class="sidebar-title">TermTux</div>
           <div class="sidebar-subtitle">Linux Reference</div>
         </div>
+      </a>
+
+      <div class="sidebar-filter-wrap">
+        <svg class="sidebar-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="search" class="sidebar-filter" id="sidebarFilter" placeholder="Filter chapters..." aria-label="Filter chapters in sidebar" autocomplete="off">
       </div>
-      
-      <nav class="sidebar-nav" id="sidebarNav" aria-label="Categories">
-        <!-- Rendered by app.js -->
-      </nav>
-      
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Categories"></nav>
+
       <div class="sidebar-footer">
+        <div class="sidebar-footer-row">
+          <span class="status-pill" id="offlineStatus"><span class="status-dot" aria-hidden="true"></span><span>Offline Ready</span></span>
+          <span style="font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);">v1.0</span>
+        </div>
         <a href="https://github.com/bholu2458/TermTux" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="View source on GitHub">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"></path></svg>
-          GitHub Repo
+          GitHub Repository
         </a>
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content" id="main">
-      
-      <!-- Top Bar -->
       <header class="top-bar" role="banner">
-        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
-        
-        <div class="search-container" role="search">
-          <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-          <input type="search" class="search-input" id="searchInput" placeholder="Search commands, tools, fixes..." aria-label="Search commands" autocomplete="off">
-          <kbd class="search-shortcut">Ctrl+K</kbd>
-          <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
-        </div>
-        
-        <div style="flex: 1"></div>
-        
-        <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
-          <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-          <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+
+        <button type="button" class="search-trigger" data-open-palette="all" aria-label="Search commands and chapters (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <span class="search-trigger-label">Search commands, guides, tools...</span>
+          <span class="search-trigger-kbd"><kbd>Ctrl</kbd><kbd>K</kbd></span>
         </button>
+
+        <div class="top-bar-spacer"></div>
+
+        <div class="top-bar-actions">
+          <button type="button" class="icon-btn" id="openBookmarksBtn" aria-label="Open saved guides">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span class="icon-btn-badge" id="bookmarksBadge" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+          </button>
+        </div>
       </header>
 
-      <!-- Hero -->
-      <section class="page-hero fade-in-up" aria-labelledby="hero-title">
-        <h1 id="hero-title">Linux Commands Directory</h1>
-        <p>A comprehensive, searchable reference guide for Linux commands, tools, and fixes. <strong>880+ shell commands</strong> across <strong>78 categories</strong>.</p>
-        
-        <div class="stats-bar" style="justify-content: center; border: none; margin-top: var(--space-xl)">
-          <div class="stat-item">
-            <div class="stat-value">78</div>
-            <div class="stat-label">Categories</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value">880+</div>
-            <div class="stat-label">Commands</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value">6</div>
-            <div class="stat-label">Sections</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Content Grid -->
       <div class="content-body">
-        <div class="section-grid" id="homeSections">
-          <!-- Rendered by script -->
-        </div>
+        <section class="page-hero page-hero--home fade-in-up" aria-labelledby="hero-title">
+          <div class="hero-split">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Ubuntu &amp; Linux • Offline-Ready PWA</div>
+              <h1 id="hero-title">The Linux command reference you'll keep open.</h1>
+              <p>Fast, searchable guides with syntax-highlighted snippets, one-click copy, and interactive builders for everyday terminal work.</p>
+
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-open-palette="all">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                  Search Commands
+                </button>
+                <a href="tools.html" class="btn btn-secondary">
+                  Interactive Tools
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+
+              <div class="popular-chips" aria-label="Popular guides">
+                <span class="popular-label">Popular:</span>
+                <a class="chip-link" href="category.html?cat=1">journalctl</a>
+                <a class="chip-link" href="category.html?cat=61">SSH</a>
+                <a class="chip-link" href="category.html?cat=52">Docker</a>
+                <a class="chip-link" href="category.html?cat=51">Git</a>
+                <a class="chip-link" href="category.html?cat=63">UFW</a>
+                <a class="chip-link" href="category.html?cat=72">tmux</a>
+              </div>
+
+              <div class="hero-metrics" aria-label="Library overview">
+                <div class="stat-item"><span class="stat-value" id="statSections">6</span><span class="stat-label">sections</span></div>
+                <div class="stat-item"><span class="stat-value" id="statChapters">78</span><span class="stat-label">chapters</span></div>
+                <div class="stat-item"><span class="stat-value">880+</span><span class="stat-label">commands</span></div>
+                <div class="stat-item"><span class="stat-value" id="statTools">5</span><span class="stat-label">tools</span></div>
+              </div>
+            </div>
+
+            <div class="hero-terminal" aria-label="Interactive command preview">
+              <div class="hero-terminal-bar">
+                <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                <span class="hero-terminal-title">termtux@ubuntu: ~</span>
+                <button type="button" class="copy-btn" id="heroCopyBtn" aria-label="Copy snippet">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <div class="hero-terminal-tabs" role="tablist" aria-label="Preview snippets">
+                <button type="button" class="hero-term-tab active" data-hero-tab="logs" role="tab" aria-selected="true">Logs</button>
+                <button type="button" class="hero-term-tab" data-hero-tab="ssh" role="tab" aria-selected="false">SSH</button>
+                <button type="button" class="hero-term-tab" data-hero-tab="docker" role="tab" aria-selected="false">Docker</button>
+                <button type="button" class="hero-term-tab" data-hero-tab="stress" role="tab" aria-selected="false">Stress Test</button>
+              </div>
+              <pre class="hero-terminal-body"><code id="heroTermCode"></code></pre>
+              <div class="hero-terminal-foot">
+                <span id="heroTermNote">Filter boot errors in real time</span>
+                <a id="heroTermLink" href="category.html?cat=1">Open guide →</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Saved & Recently Viewed Shelf -->
+        <section class="home-block fade-in" id="personalShelf" aria-label="Saved and recently viewed guides" hidden></section>
+
+        <!-- Section Directory -->
+        <section class="home-block" aria-labelledby="sections-heading">
+          <div class="block-head">
+            <h2 id="sections-heading">Browse by Section</h2>
+            <span class="block-head-meta">Organized into 6 chapter groups</span>
+          </div>
+          <div class="section-grid" id="homeSections"></div>
+        </section>
+
+        <!-- Interactive Tools Spotlight -->
+        <section class="home-block" aria-labelledby="tools-heading">
+          <div class="block-head">
+            <h2 id="tools-heading">Interactive Command Builders</h2>
+            <a href="tools.html" class="section-topics-more">Open workbench →</a>
+          </div>
+          <div class="tools-spotlight-grid" id="toolsSpotlight"></div>
+        </section>
       </div>
-      
+
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <div class="footer-links">
+            <span><strong>TermTux</strong> — Linux Reference</span>
+            <a href="index.html">Home</a>
+            <a href="tools.html">Tools</a>
+            <a href="https://github.com/bholu2458/TermTux" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+          <div class="footer-shortcuts">
+            <span><kbd>Ctrl</kbd><kbd>K</kbd> Search</span>
+            <span><kbd>/</kbd> Quick find</span>
+          </div>
+        </div>
+      </footer>
     </main>
   </div>
-  
-  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
   </button>
 
   <nav class="bottom-nav" aria-label="Primary">
-    <a href="index.html" class="bottom-nav-link" aria-label="Home">
+    <a href="index.html" class="bottom-nav-link active" aria-label="Home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
       <span>Home</span>
     </a>
-    <button class="bottom-nav-link" data-open-index aria-label="Open chapter index">
+    <button type="button" class="bottom-nav-link" data-open-index aria-label="Open chapter index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-      <span>Index</span>
+      <span>Chapters</span>
     </button>
     <a href="tools.html" class="bottom-nav-link" aria-label="Interactive tools">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path stroke-linecap="round" d="M19 12a7 7 0 01-.1 1.2l2 1.6-2 3.4-2.4-1a7 7 0 01-2 1.2L14 20h-4l-.5-2.6a7 7 0 01-2-1.2l-2.4 1-2-3.4 2-1.6A7 7 0 015 12a7 7 0 01.1-1.2l-2-1.6 2-3.4 2.4 1a7 7 0 012-1.2L10 4h4l.5 2.6a7 7 0 012 1.2l2.4-1 2 3.4-2 1.6c.06.4.1.8.1 1.2z"></path></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path stroke-linecap="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4"></path></svg>
       <span>Tools</span>
     </a>
-    <button class="bottom-nav-link" data-focus-search aria-label="Search commands">
+    <button type="button" class="bottom-nav-link" data-open-palette="all" aria-label="Search commands">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
       <span>Search</span>
+    </button>
+    <button type="button" class="bottom-nav-link" data-open-palette="saved" aria-label="Saved guides">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      <span>Saved</span>
     </button>
   </nav>
 
   <script type="module">
     import { sections } from './js/categories.js';
+    import { INTERACTIVE_TOOLS } from './js/app.js';
+    import { escapeHTML, highlightCode, copyTextToClipboard, emitToast } from './js/markdown-renderer.js';
 
-    // Render home sections with visible topic links (no more first-topic-only cards)
-    const homeSections = document.getElementById('homeSections');
-    let html = '';
+    const totalChapters = sections.reduce((sum, s) => sum + s.categories.length, 0);
+    document.getElementById('statSections').textContent = String(sections.length);
+    document.getElementById('statChapters').textContent = String(totalChapters);
+    document.getElementById('statTools').textContent = String(INTERACTIVE_TOOLS.length);
 
-    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    // Interactive Hero Terminal Preview
+    const HERO_SNIPPETS = {
+      logs: {
+        note: 'Filter current-boot errors & failed units',
+        href: 'category.html?cat=1',
+        code: `# Show only errors from current boot\njournalctl -b -p err\n\n# List failed systemd services\nsystemctl --failed`
+      },
+      ssh: {
+        note: 'Generate an Ed25519 key & copy to server',
+        href: 'category.html?cat=61',
+        code: `# Create a modern Ed25519 SSH key\nssh-keygen -t ed25519 -C "dev@ubuntu"\n\n# Enable passwordless login\nssh-copy-id ubuntu@192.168.1.100`
+      },
+      docker: {
+        note: 'Inspect running containers & tail logs',
+        href: 'category.html?cat=52',
+        code: `# Show active containers\ndocker ps\n\n# Follow live container logs\ndocker logs -f --tail 50 api-server`
+      },
+      stress: {
+        note: 'Verify CPU stability with bit-flip detection',
+        href: 'category.html?cat=78',
+        code: `# Stress 4 CPU cores with verification\nstress-ng --cpu 4 --verify -t 5m --metrics-brief\n\n# Watch thermals live\nwatch -n 1 sensors`
+      }
+    };
 
-    sections.forEach((section, idx) => {
+    let activeSnippetKey = 'logs';
+    const termCode = document.getElementById('heroTermCode');
+    const termNote = document.getElementById('heroTermNote');
+    const termLink = document.getElementById('heroTermLink');
+    function showHeroSnippet(key) {
+      activeSnippetKey = key;
+      const sn = HERO_SNIPPETS[key];
+      termCode.innerHTML = highlightCode(escapeHTML(sn.code), 'bash');
+      termNote.textContent = sn.note;
+      termLink.href = sn.href;
+      document.querySelectorAll('[data-hero-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-hero-tab') === key;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+    document.querySelectorAll('[data-hero-tab]').forEach(btn => {
+      btn.addEventListener('click', () => showHeroSnippet(btn.getAttribute('data-hero-tab')));
+    });
+    document.getElementById('heroCopyBtn').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      copyTextToClipboard(HERO_SNIPPETS[activeSnippetKey].code).then(() => {
+        btn.classList.add('copied');
+        const sp = btn.querySelector('span');
+        sp.textContent = 'Copied!';
+        emitToast('Copied snippet to clipboard');
+        setTimeout(() => { btn.classList.remove('copied'); sp.textContent = 'Copy'; }, 1800);
+      });
+    });
+    showHeroSnippet('logs');
+
+    // Section Directory Cards with numbered top chapters
+    document.getElementById('homeSections').innerHTML = sections.map((section, idx) => {
       const visible = section.categories.slice(0, 5);
       const remaining = section.categories.length - visible.length;
-      const topics = visible.map(c => `<li><a class="section-topic-link" href="category.html?cat=${c.id}"><span aria-hidden="true">›</span> ${esc(c.title)}</a></li>`).join('');
-      html += `
-        <div class="section-card fade-in-up stagger-${idx+1}">
-          <div class="section-card-icon" aria-hidden="true">${section.icon}</div>
-          <h2><a class="section-title-link" href="category.html?section=${section.id}">${esc(section.title)}</a></h2>
-          <p>${esc(section.description)}</p>
-          <div class="card-count">${section.categories.length} Topics</div>
-          <ul class="section-topics" aria-label="${esc(section.title)} topics">
-            ${topics}
-            ${remaining > 0 ? `<li><a class="section-topics-more" href="category.html?section=${section.id}">+ ${remaining} more — open chapter index →</a></li>` : ''}
-          </ul>
-        </div>
+      const topics = visible.map((c, i) => `<li><a class="section-topic-link" href="category.html?cat=${c.id}"><span><span class="section-topic-num">${String(i + 1).padStart(2, '0')}</span>${escapeHTML(c.title)}</span><span class="arrow" aria-hidden="true">›</span></a></li>`).join('');
+      const countLabel = `${section.categories.length} ${section.categories.length === 1 ? 'chapter' : 'chapters'}`;
+      return `
+        <article class="section-card fade-in-up stagger-${idx + 1}">
+          <div class="section-card-head">
+            <div class="section-card-icon" aria-hidden="true">${section.icon}</div>
+            <span class="card-count">${countLabel}</span>
+          </div>
+          <h3><a class="section-title-link" href="category.html?section=${section.id}">${escapeHTML(section.title)}</a></h3>
+          <p>${escapeHTML(section.description)}</p>
+          <ul class="section-topics" aria-label="${escapeHTML(section.title)} chapters">${topics}</ul>
+          <div class="section-card-footer">
+            <a class="section-topics-more" href="category.html?section=${section.id}">${remaining > 0 ? `View all ${section.categories.length} chapters (+${remaining} more)` : 'Open chapter index'} →</a>
+          </div>
+        </article>
       `;
-    });
+    }).join('');
 
-    homeSections.innerHTML = html;
+    // Tool Spotlight Cards with mini syntax previews
+    const TOOL_PREVIEWS = {
+      chmod: 'chmod 755 script.sh',
+      crontab: '0 2 * * * /home/ubuntu/backup.sh',
+      tar: 'tar -czvf backup.tar.gz /var/www',
+      systemd: '[Service] Restart=always',
+      ssh: 'Host prod-vps → ssh prod-vps'
+    };
+    document.getElementById('toolsSpotlight').innerHTML = INTERACTIVE_TOOLS.map(t => `
+      <a href="tools.html#${t.id}" class="tool-spotlight-card">
+        <div class="tool-spotlight-top">
+          <span class="tool-spotlight-icon" aria-hidden="true">${escapeHTML(t.icon)}</span>
+          <span aria-hidden="true" style="color:var(--text-tertiary);">→</span>
+        </div>
+        <div class="tool-spotlight-title">${escapeHTML(t.title)}</div>
+        <div class="tool-spotlight-desc">${escapeHTML(t.description)}</div>
+        <div class="tool-spotlight-preview">${escapeHTML(TOOL_PREVIEWS[t.id] || '')}</div>
+      </a>
+    `).join('');
   </script>
-  <script type="module" src="js/app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('Service Worker registered.'))
-          .catch(err => console.error('Service Worker registration failed:', err));
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW registration failed:', err));
       });
     }
   </script>

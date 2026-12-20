@@ -1,7 +1,7 @@
 // Escape HTML entities to prevent XSS
-function escapeHTML(str) {
+export function escapeHTML(str) {
   if (!str) return '';
-  return str
+  return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -10,7 +10,7 @@ function escapeHTML(str) {
 }
 
 // Shared clipboard helper with fallback for non-secure contexts
-function copyTextToClipboard(text) {
+export function copyTextToClipboard(text) {
   if (navigator.clipboard && window.isSecureContext !== false) {
     return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
   }
@@ -18,37 +18,110 @@ function copyTextToClipboard(text) {
 }
 
 function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
   try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-9999px';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, ta.value.length);
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (!ok) throw new Error('execCommand returned false');
+    if (!document.execCommand('copy')) throw new Error('execCommand returned false');
     return true;
-  } catch (e) {
-    // Last resort: prompt-less failure surfaced to caller
-    throw e;
+  } finally {
+    document.body.removeChild(ta);
   }
+}
+
+export function emitToast(message) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('termtux:toast', { detail: message }));
+  }
+}
+
+// Single-pass, XSS-safe tokenizer operating strictly on already-HTML-escaped code
+const SHELL_CMDS = /^(sudo|apt|apt-get|apt-cache|dpkg|snap|flatpak|systemctl|journalctl|systemd-analyze|service|ssh|ssh-keygen|ssh-copy-id|ssh-add|ssh-agent|scp|rsync|curl|wget|ping|dig|nslookup|ip|ss|netstat|nmap|nmcli|lsof|tcpdump|ufw|firewall-cmd|iptables|docker|docker-compose|podman|git|python3?|pip3?|node|npm|npx|java|javac|tar|gzip|gunzip|zip|unzip|chmod|chown|chgrp|umask|ls|cd|pwd|cp|mv|rm|mkdir|rmdir|touch|cat|head|tail|less|more|nano|vim|grep|egrep|sed|awk|cut|sort|uniq|wc|tr|jq|find|locate|which|whereis|man|info|kill|killall|pkill|ps|top|htop|free|df|du|lsblk|blkid|mount|umount|fdisk|mkfs|fsck|swapon|swapoff|crontab|at|watch|env|export|source|echo|printf|tee|xargs|tmux|gpg|openssl|sha256sum|md5sum|stress-ng|glmark2-wayland|glmark2-x11|sensors|turbostat|rfkill|pactl|aplay|lsmod|modprobe|sysctl|chroot|grub-install|update-grub|reboot|shutdown|poweroff|timedatectl|hostnamectl|uname|dmidecode|lscpu|lspci|lsusb|iostat|vmstat|sar|for|in|do|done|if|then|else|fi|while|case|esac)$/;
+
+export function highlightCode(rawEscaped, lang = 'bash') {
+  const l = (lang || 'bash').toLowerCase();
+  return rawEscaped.split('\n').map(line => {
+    if (/^\s*([#;])/.test(line)) {
+      return `<span class="tok-com">${line}</span>`;
+    }
+    if (l === 'ini' || l === 'systemd') {
+      if (/^\s*\[[^\]]+\]\s*$/.test(line)) return `<span class="tok-sec">${line}</span>`;
+      const eq = line.match(/^([A-Za-z][A-Za-z0-9_-]*)(=)(.*)$/);
+      if (eq) return `<span class="tok-key">${eq[1]}</span><span class="tok-op">${eq[2]}</span>${eq[3]}`;
+      return line;
+    }
+    if (l === 'ssh_config') {
+      const m = line.match(/^(\s*)(Host|HostName|User|Port|IdentityFile|ServerAliveInterval|ForwardAgent|ProxyJump|LocalForward|RemoteForward)(\s+)(.*)$/);
+      if (m) return `${m[1]}<span class="tok-key">${m[2]}</span>${m[3]}<span class="tok-str">${m[4]}</span>`;
+      return line;
+    }
+    if (l === 'yaml' || l === 'yml') {
+      const m = line.match(/^(\s*)([\w.-]+)(:)(\s.*)?$/);
+      if (m) return `${m[1]}<span class="tok-key">${m[2]}</span><span class="tok-op">${m[3]}</span>${m[4] || ''}`;
+      return line;
+    }
+    if (l === 'cron') {
+      const m = line.match(/^(\S+\s+\S+\s+\S+\s+\S+\s+\S+)(\s+)(.*)$/);
+      if (m) return `<span class="tok-flag">${m[1]}</span>${m[2]}<span class="tok-cmd">${m[3]}</span>`;
+      return line;
+    }
+    if (l === 'text') return line;
+
+    // Bash / shell single-pass tokenizer
+    let cmdExpected = true;
+    return line.replace(
+      /(&quot;[\s\S]*?&quot;|&#039;[\s\S]*?&#039;|\s+#.*$|&amp;&amp;|\|\||\||&gt;&gt;|&gt;|&lt;|;|--?[A-Za-z][\w-]*|[A-Za-z0-9_./+-]+)/g,
+      (tok) => {
+        if (tok.startsWith('&quot;') || tok.startsWith('&#039;')) {
+          cmdExpected = false;
+          return `<span class="tok-str">${tok}</span>`;
+        }
+        if (/^\s+#/.test(tok)) return `<span class="tok-com">${tok}</span>`;
+        if (tok === '&amp;&amp;' || tok === '||' || tok === '|' || tok === ';') {
+          cmdExpected = true;
+          return `<span class="tok-op">${tok}</span>`;
+        }
+        if (tok === '&gt;&gt;' || tok === '&gt;' || tok === '&lt;') {
+          return `<span class="tok-op">${tok}</span>`;
+        }
+        if (/^--?[A-Za-z][\w-]*$/.test(tok)) {
+          cmdExpected = false;
+          return `<span class="tok-flag">${tok}</span>`;
+        }
+        if (cmdExpected && SHELL_CMDS.test(tok)) {
+          if (tok === 'sudo') {
+            cmdExpected = true;
+            return `<span class="tok-cmd">${tok}</span>`;
+          }
+          cmdExpected = false;
+          return `<span class="tok-cmd">${tok}</span>`;
+        }
+        cmdExpected = false;
+        return tok;
+      }
+    );
+  }).join('\n');
 }
 
 function flashCopied(btn, ok = true) {
   const span = btn.querySelector('span');
-  if (!span) return;
-  const original = span.dataset.original || span.innerText;
-  span.dataset.original = original;
-  span.innerText = ok ? 'Copied!' : 'Failed';
-  btn.classList.toggle('copied', ok);
-  setTimeout(() => {
-    span.innerText = span.dataset.original || 'Copy';
-    btn.classList.remove('copied');
-  }, 2000);
+  if (span) {
+    const original = span.dataset.original || span.innerText;
+    span.dataset.original = original;
+    span.innerText = ok ? 'Copied!' : 'Failed';
+    btn.classList.toggle('copied', ok);
+    setTimeout(() => {
+      span.innerText = span.dataset.original || 'Copy';
+      btn.classList.remove('copied');
+    }, 1800);
+  }
+  emitToast(ok ? 'Copied to clipboard' : 'Could not copy to clipboard');
 }
 
 export function renderMarkdown(markdown) {
@@ -58,7 +131,7 @@ export function renderMarkdown(markdown) {
   // Normalize line endings
   content = content.replace(/\r\n/g, '\n');
 
-  // 1. Process and extract fenced code blocks first (any language tag)
+  // 1. Extract fenced code blocks before escaping HTML
   const codeBlocks = [];
   content = content.replace(/```([\w+-]*)\n([\s\S]*?)```/gm, (match, lang, code) => {
     const placeholder = `%%CODEBLOCK_${codeBlocks.length}%%`;
@@ -66,14 +139,13 @@ export function renderMarkdown(markdown) {
     return placeholder;
   });
 
-  // 2. Escape HTML in the remaining markdown body
+  // 2. Escape HTML in remaining body
   content = escapeHTML(content);
 
   // 3. Convert ASCII box-drawing tables to HTML tables
   content = content.replace(/((?:.*[┌┬┐├┼┤└┴┘│─╔╦╗╠╬╣╚╩╝║═].*\n?)+)/gm, (match) => {
     const lines = match.trim().split('\n');
     const dataRows = lines.filter(line => line.includes('│') && !line.match(/[┌┬┐├┼┤└┴┘─]/));
-
     if (dataRows.length === 0) return match;
 
     let html = '<div class="table-wrapper"><table>';
@@ -106,12 +178,11 @@ export function renderMarkdown(markdown) {
     let headerDone = false;
     let html = '<div class="table-wrapper"><table><thead>';
     let bodyHtml = '';
-    rows.forEach((row, index) => {
+    rows.forEach((row) => {
       let cells = row.split('|');
       if (cells[0] === '') cells.shift();
       if (cells[cells.length - 1] === '') cells.pop();
 
-      // Skip separator row (e.g. |---|)
       if (cells.every(c => c.trim().match(/^[-:]*$/) && c.trim() !== '')) return;
 
       const isHeader = !headerDone;
@@ -127,14 +198,12 @@ export function renderMarkdown(markdown) {
       } else {
         bodyHtml += rowHtml;
       }
-      void index;
     });
     html += bodyHtml + '</tbody></table></div>';
     return html;
   });
 
-  // 5. Render markdown blocks (headers, blockquotes, lists, links, emphasis)
-  // Headings get deduplicated slug ids + hover anchors so every command is deep-linkable
+  // 5. Headings with single-pass document-order deduplicated slug IDs
   const seenHeadingIds = new Map();
   const slugify = (s) => String(s || '')
     .replace(/<[^>]+>/g, '')
@@ -152,14 +221,13 @@ export function renderMarkdown(markdown) {
   };
   const heading = (level, text) => {
     const id = uniqueSlug(text);
-    return `<h${level} id="${id}">${text}<a class="heading-anchor" href="#${id}" aria-label="Link to this section">#</a></h${level}>`;
+    return `<h${level} id="${id}">${text}<a class="heading-anchor" href="#${id}" data-anchor-copy="${id}" aria-label="Copy link to this section">#</a></h${level}>`;
   };
   content = content.replace(/^(#{1,4}) (.*)$/gm, (m, hashes, t) => heading(hashes.length, t));
 
   content = content.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
   content = content.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
   content = content.replace(/<\/blockquote>\n<blockquote>/g, '\n');
-  // Classify callouts: warning / danger hints
   content = content.replace(/<blockquote>([\s\S]*?)<\/blockquote>/g, (m, inner) => {
     const low = inner.toLowerCase();
     let cls = '';
@@ -169,15 +237,10 @@ export function renderMarkdown(markdown) {
   });
 
   content = content.replace(/^---$/gm, '<hr>');
-
   content = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   content = content.replace(/\*(.*?)\*/g, '<em>$1</em>');
-
-  // Render inline code safely
   content = content.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-  // Render lists: ordered (1. ) and unordered (-, *) with nesting
-  // Note: [ ] not \s so blank lines can't be swallowed into the block
   content = content.replace(/^((?:[ ]*(?:[-*]|\d+\.)\s+.*\n?)+)/gm, (block) => {
     const lines = block.split('\n').map(l => l.replace(/\r$/, '')).filter(l => l.trim() !== '');
     if (lines.length === 0) return block;
@@ -192,13 +255,10 @@ export function renderMarkdown(markdown) {
     return `<${tag}>\n${items}\n</${tag}>\n`;
   });
 
-  // Render links (allow http/https/mailto + relative; block dangerous schemes)
   content = content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, text, url) => {
     const cleanUrl = url.trim();
     const low = cleanUrl.toLowerCase();
-    if (/^(javascript|data|vbscript|file|blob):/.test(low)) {
-      return text;
-    }
+    if (/^(javascript|data|vbscript|file|blob):/.test(low)) return text;
     const isExternal = /^(https?:|mailto:)/.test(low);
     if (isExternal) {
       return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${text}</a>`;
@@ -206,7 +266,6 @@ export function renderMarkdown(markdown) {
     return `<a href="${cleanUrl}">${text}</a>`;
   });
 
-  // Render paragraphs (skip already-HTML blocks incl. lists/tables/code)
   const blocks = content.split('\n\n');
   content = blocks.map(block => {
     const trimmed = block.trim();
@@ -215,27 +274,30 @@ export function renderMarkdown(markdown) {
     return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
   }).join('\n');
 
-  // 6. Restore fenced code blocks with terminal styling + language label
+  // 6. Restore terminal code blocks with language pill + Wrap + Copy
   content = content.replace(/%%CODEBLOCK_(\d+)%%/g, (match, index) => {
-    const entry = codeBlocks[parseInt(index)];
+    const entry = codeBlocks[parseInt(index, 10)];
     const escapedCode = typeof entry === 'string' ? entry : entry.code;
     const lang = typeof entry === 'string' ? '' : entry.lang;
-    const langLabel = lang ? `<span class="code-lang">${escapeHTML(lang)}</span>` : '';
+    const langLabel = lang ? `<span class="code-lang">${escapeHTML(lang)}</span>` : '<span class="code-lang">shell</span>';
 
     return `<div class="command-block">
               <div class="command-block-header">
-                <div class="command-block-dots">
-                  <div class="command-block-dot" aria-hidden="true"></div>
-                  <div class="command-block-dot" aria-hidden="true"></div>
-                  <div class="command-block-dot" aria-hidden="true"></div>
+                <div class="command-block-dots" aria-hidden="true">
+                  <div class="command-block-dot"></div>
+                  <div class="command-block-dot"></div>
+                  <div class="command-block-dot"></div>
                 </div>
                 ${langLabel}
-                <button class="copy-btn" data-copy-btn aria-label="Copy code command">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                  <span>Copy</span>
-                </button>
+                <div class="command-block-actions">
+                  <button type="button" class="code-action-btn wrap-btn" data-wrap-btn aria-pressed="false" aria-label="Toggle line wrap">Wrap</button>
+                  <button type="button" class="copy-btn" data-copy-btn aria-label="Copy code command">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
               </div>
-              <pre><code>${escapedCode}</code></pre>
+              <pre><code>${highlightCode(escapedCode, lang)}</code></pre>
             </div>`;
   });
 
@@ -243,22 +305,33 @@ export function renderMarkdown(markdown) {
 }
 
 if (typeof window !== 'undefined') {
-  // Delegated copy handler (no inline onclick needed)
   document.addEventListener('click', (e) => {
+    const wrapBtn = e.target.closest('[data-wrap-btn]');
+    if (wrapBtn) {
+      const block = wrapBtn.closest('.command-block');
+      if (block) {
+        const wrapped = block.classList.toggle('wrapped');
+        wrapBtn.classList.toggle('active', wrapped);
+        wrapBtn.setAttribute('aria-pressed', String(wrapped));
+      }
+      return;
+    }
+
     const btn = e.target.closest('[data-copy-btn], .copy-btn');
     if (!btn || !btn.closest('.command-block')) return;
-    // Skip tool-specific copy buttons handled elsewhere (they lack pre code)
+    if (btn.hasAttribute('data-tool-copy')) return;
     const codeEl = btn.closest('.command-block').querySelector('pre code');
     if (!codeEl) return;
-    // Avoid double-handling when tools.html wires its own listener
-    if (btn.hasAttribute('data-tool-copy')) return;
-    copyTextToClipboard(codeEl.innerText).then(() => flashCopied(btn, true)).catch(() => flashCopied(btn, false));
+    copyTextToClipboard(codeEl.innerText)
+      .then(() => flashCopied(btn, true))
+      .catch(() => flashCopied(btn, false));
   });
 
-  // Legacy global for any remaining inline onclick (kept for compat)
   window.copyToClipboard = function(btn) {
     const codeEl = btn.closest('.command-block').querySelector('pre code');
     const code = codeEl ? codeEl.innerText : '';
-    copyTextToClipboard(code).then(() => flashCopied(btn, true)).catch(() => flashCopied(btn, false));
+    copyTextToClipboard(code)
+      .then(() => flashCopied(btn, true))
+      .catch(() => flashCopied(btn, false));
   };
 }

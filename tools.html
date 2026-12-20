@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TermTux — Interactive Linux Command Generators</title>
-  <meta name="description" content="Generate complex Linux terminal commands interactively. chmod calculator, crontab schedule builder, and tar archiver helper.">
+  <title>Interactive Linux Tools — TermTux</title>
+  <meta name="description" content="Generate Linux commands interactively: chmod calculator, crontab schedule builder, tar archiver helper, systemd unit generator, and SSH config builder.">
   <meta name="theme-color" content="#E95420">
   <link rel="canonical" href="https://termtux.pages.dev/tools.html">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
@@ -17,1014 +17,587 @@
   <meta name="twitter:title" content="TermTux — Interactive Linux Tools">
   <meta name="twitter:description" content="Generate chmod, cron, tar, systemd and SSH configs without memorizing flags.">
   <meta name="twitter:image" content="https://termtux.pages.dev/icon-512.png">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E95420'/><text x='50' y='68' font-size='50' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>T</text></svg>" type="image/svg+xml">
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="css/yaru-tokens.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/animations.css">
+
   <script>
     (function() {
       try {
         const saved = localStorage.getItem('theme');
-        if (saved) {
-          document.documentElement.setAttribute('data-theme', saved);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) { /* storage unavailable: fall back to light */ }
+      } catch (e) {}
     })();
   </script>
-  <style>
-    .tools-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: var(--space-xl);
-      margin-top: var(--space-lg);
-    }
-    @media (min-width: 1024px) {
-      .tools-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .span-2 {
-        grid-column: span 2;
-      }
-    }
-    .tool-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: var(--space-lg);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-md);
-    }
-    .tool-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--yaru-orange), var(--yaru-canonical-purple));
-    }
-    .tool-header-block {
-      display: flex;
-      align-items: center;
-      gap: var(--space-md);
-    }
-    .tool-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-md);
-      background: var(--bg-badge);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--yaru-orange);
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-    .tool-title {
-      font-size: var(--font-size-md);
-      font-weight: var(--font-weight-bold);
-      color: var(--text-primary);
-      margin: 0;
-    }
-    .tool-desc {
-      font-size: var(--font-size-xs);
-      color: var(--text-tertiary);
-      margin-top: 2px;
-    }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
-    }
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-md);
-    }
-    @media (max-width: 640px) {
-      .form-row {
-        grid-template-columns: 1fr;
-        gap: var(--space-sm);
-      }
-    }
-    .form-group label {
-      font-size: var(--font-size-xs);
-      font-weight: var(--font-weight-bold);
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .checkbox-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--bg-secondary);
-      padding: var(--space-md);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-light);
-    }
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      font-size: var(--font-size-sm);
-      color: var(--text-primary);
-      cursor: pointer;
-    }
-    .checkbox-label input {
-      accent-color: var(--yaru-orange);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-    .form-input, .form-select {
-      width: 100%;
-      height: 38px;
-      padding: 0 var(--space-sm);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: var(--font-size-sm);
-      outline: none;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-      font-family: var(--font-family);
-    }
-    .form-input:focus, .form-select:focus {
-      border-color: var(--yaru-orange);
-      box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.1);
-    }
-    .output-box {
-      margin-top: var(--space-sm);
-    }
-    .output-label {
-      font-size: var(--font-size-xs);
-      font-weight: var(--font-weight-bold);
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: var(--space-xs);
-    }
-    .output-info {
-      font-size: var(--font-size-xs);
-      color: var(--text-secondary);
-      background: var(--bg-badge);
-      padding: var(--space-sm) var(--space-md);
-      border-radius: var(--radius-sm);
-      border-left: 3px solid var(--yaru-orange);
-      margin-bottom: var(--space-sm);
-    }
-  </style>
 </head>
 <body>
-
-  <a href="#main" class="sr-only" style="position:absolute;top:-100px;left:0;z-index:9999;background:var(--yaru-orange);color:white;padding:8px 16px;font-size:14px;" onfocus="this.style.top='0'" onblur="this.style.top='-100px'">Skip to main content</a>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
   <div class="app-shell">
-    
-    <!-- Sidebar Overlay for Mobile -->
     <div class="sidebar-overlay" role="presentation"></div>
-    
-    <!-- Sidebar -->
+
     <aside class="sidebar" aria-label="Category navigation">
-      <div class="sidebar-header">
-        <svg class="sidebar-logo" viewBox="0 0 24 24" fill="none" stroke="var(--yaru-orange)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"></path><path d="M2 12h20"></path></svg>
-        <div>
+      <a href="index.html" class="sidebar-header" aria-label="TermTux Home">
+        <svg class="sidebar-logo" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#E95420"/>
+          <path d="M11 13l5 5-5 5M19 23h6" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="sidebar-brand">
           <div class="sidebar-title">TermTux</div>
           <div class="sidebar-subtitle">Linux Reference</div>
         </div>
+      </a>
+
+      <div class="sidebar-filter-wrap">
+        <svg class="sidebar-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="search" class="sidebar-filter" id="sidebarFilter" placeholder="Filter chapters..." aria-label="Filter chapters in sidebar" autocomplete="off">
       </div>
-      
-      <nav class="sidebar-nav" id="sidebarNav" aria-label="Categories">
-        <!-- Rendered by app.js -->
-      </nav>
-      
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Categories"></nav>
+
       <div class="sidebar-footer">
+        <div class="sidebar-footer-row">
+          <span class="status-pill" id="offlineStatus"><span class="status-dot" aria-hidden="true"></span><span>Offline Ready</span></span>
+          <span style="font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);">v1.0</span>
+        </div>
         <a href="https://github.com/bholu2458/TermTux" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="View source on GitHub">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"></path></svg>
-          GitHub Repo
+          GitHub Repository
         </a>
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content" id="main">
-      
-      <!-- Top Bar -->
       <header class="top-bar" role="banner">
-        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
-        
-        <div class="search-container" role="search">
-          <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-          <input type="search" class="search-input" id="searchInput" placeholder="Search commands, tools, fixes..." aria-label="Search commands" autocomplete="off">
-          <kbd class="search-shortcut">Ctrl+K</kbd>
-          <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
-        </div>
-        
-        <div style="flex: 1"></div>
-        
-        <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
-          <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-          <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+
+        <button type="button" class="search-trigger" data-open-palette="all" aria-label="Search commands and chapters (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <span class="search-trigger-label">Search commands, guides, tools...</span>
+          <span class="search-trigger-kbd"><kbd>Ctrl</kbd><kbd>K</kbd></span>
         </button>
+
+        <div class="top-bar-spacer"></div>
+
+        <div class="top-bar-actions">
+          <button type="button" class="icon-btn" id="openBookmarksBtn" aria-label="Open saved guides">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span class="icon-btn-badge" id="bookmarksBadge" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+          </button>
+        </div>
       </header>
 
-      <div class="content-body fade-in">
-        <!-- Hero -->
+      <div class="content-body content-body--wide fade-in">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator" aria-hidden="true">/</span>
+          <span class="current">Interactive Tools</span>
+        </nav>
+
         <section class="page-hero page-hero--left">
           <h1>Interactive Linux Tools</h1>
-          <p>Generate, calculate, and construct complex shell commands accurately without visual lookups.</p>
+          <p>Build exact permissions, cron schedules, archives, systemd units, and SSH configs with live syntax-highlighted output.</p>
         </section>
 
-        <!-- Tools grid -->
-        <div class="tools-grid">
-          
-          <!-- Chmod Permission Calculator -->
-          <div class="tool-card chmod-tool span-2">
+        <div class="tools-tabs" role="tablist" aria-label="Filter interactive tools">
+          <button type="button" class="tool-tab active" data-tool-tab="all" role="tab" aria-selected="true">All Tools (5)</button>
+          <button type="button" class="tool-tab" data-tool-tab="chmod" role="tab" aria-selected="false">chmod</button>
+          <button type="button" class="tool-tab" data-tool-tab="crontab" role="tab" aria-selected="false">crontab</button>
+          <button type="button" class="tool-tab" data-tool-tab="tar" role="tab" aria-selected="false">tar</button>
+          <button type="button" class="tool-tab" data-tool-tab="systemd" role="tab" aria-selected="false">systemd</button>
+          <button type="button" class="tool-tab" data-tool-tab="ssh" role="tab" aria-selected="false">SSH Config</button>
+        </div>
+
+        <div class="tools-grid" id="toolsGrid">
+          <!-- 1. chmod -->
+          <section class="tool-card span-2" id="chmod" aria-labelledby="chmod-title">
             <div class="tool-header-block">
-              <div class="tool-icon">🔑</div>
+              <div class="tool-icon" aria-hidden="true">755</div>
               <div>
-                <h2 class="tool-title">chmod Permission Calculator</h2>
-                <p class="tool-desc">Calculate file permissions using octal digits or symbolic representation codes.</p>
+                <h2 class="tool-title" id="chmod-title">chmod Permission Calculator</h2>
+                <p class="tool-desc">Click bits in the matrix or pick a preset to compute octal codes, symbolic flags, and ready-to-run commands.</p>
               </div>
             </div>
 
-            <div class="form-row" style="margin-top: var(--space-md)">
-              <fieldset class="form-group tool-fieldset">
-                <legend class="form-legend">Owner (User)</legend>
-                <div class="checkbox-group" style="border:none;background:none;padding:0;">
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-ur" checked> Read (r - 4)</label>
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-uw" checked> Write (w - 2)</label>
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-ux" checked> Execute (x - 1)</label>
+            <div class="tool-split">
+              <div class="tool-split-controls">
+                <div class="preset-row">
+                  <span class="preset-label">Presets</span>
+                  <button type="button" class="preset-btn" data-chmod-preset="755">755 Executable</button>
+                  <button type="button" class="preset-btn" data-chmod-preset="644">644 File</button>
+                  <button type="button" class="preset-btn" data-chmod-preset="600">600 SSH Key</button>
+                  <button type="button" class="preset-btn" data-chmod-preset="700">700 Private Dir</button>
+                  <button type="button" class="preset-btn" data-chmod-preset="775">775 Shared</button>
                 </div>
-              </fieldset>
-              <fieldset class="form-group tool-fieldset">
-                <legend class="form-legend">Group</legend>
-                <div class="checkbox-group" style="border:none;background:none;padding:0;">
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-gr" checked> Read (r - 4)</label>
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-gw"> Write (w - 2)</label>
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-gx" checked> Execute (x - 1)</label>
-                </div>
-              </fieldset>
-              <fieldset class="form-group tool-fieldset">
-                <legend class="form-legend">Public (Others)</legend>
-                <div class="checkbox-group" style="border:none;background:none;padding:0;">
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-or" checked> Read (r - 4)</label>
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-ow"> Write (w - 2)</label>
-                  <label class="checkbox-label"><input type="checkbox" id="chmod-ox" checked> Execute (x - 1)</label>
-                </div>
-              </fieldset>
-            </div>
 
-            <div class="form-row">
-              <div class="form-group" style="grid-column: span 3">
-                <label for="chmod-path">File or Directory Path</label>
-                <input type="text" id="chmod-path" class="form-input" value="script.sh" placeholder="e.g. script.sh, /var/www/">
-              </div>
-            </div>
+                <div class="perm-matrix" role="group" aria-label="Permission bits matrix">
+                  <div></div>
+                  <div class="perm-matrix-head">Read (4)</div>
+                  <div class="perm-matrix-head">Write (2)</div>
+                  <div class="perm-matrix-head">Exec (1)</div>
+                  <div class="perm-matrix-head" style="text-align:right;">Sum</div>
 
-            <div class="output-box">
-              <div class="output-label">Permission Details</div>
-              <div class="output-info" id="chmod-info">
-                Octal: <strong>755</strong> • Symbolic: <strong>rwxr-xr-x</strong>
-              </div>
-              <div class="command-block">
-                <div class="command-block-header">
-                  <div class="command-block-dots">
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
+                  <div class="perm-matrix-rowlabel">Owner</div>
+                  <button type="button" class="perm-bit-btn active" data-bit="ur" aria-pressed="true" aria-label="Owner read">r</button>
+                  <button type="button" class="perm-bit-btn active" data-bit="uw" aria-pressed="true" aria-label="Owner write">w</button>
+                  <button type="button" class="perm-bit-btn active" data-bit="ux" aria-pressed="true" aria-label="Owner execute">x</button>
+                  <div class="perm-row-sum" id="chmod-sum-u">7</div>
+
+                  <div class="perm-matrix-rowlabel">Group</div>
+                  <button type="button" class="perm-bit-btn active" data-bit="gr" aria-pressed="true" aria-label="Group read">r</button>
+                  <button type="button" class="perm-bit-btn" data-bit="gw" aria-pressed="false" aria-label="Group write">w</button>
+                  <button type="button" class="perm-bit-btn active" data-bit="gx" aria-pressed="true" aria-label="Group execute">x</button>
+                  <div class="perm-row-sum" id="chmod-sum-g">5</div>
+
+                  <div class="perm-matrix-rowlabel">Others</div>
+                  <button type="button" class="perm-bit-btn active" data-bit="or" aria-pressed="true" aria-label="Others read">r</button>
+                  <button type="button" class="perm-bit-btn" data-bit="ow" aria-pressed="false" aria-label="Others write">w</button>
+                  <button type="button" class="perm-bit-btn active" data-bit="ox" aria-pressed="true" aria-label="Others execute">x</button>
+                  <div class="perm-row-sum" id="chmod-sum-o">5</div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;">
+                  <div class="form-group" style="flex:1;min-width:200px;">
+                    <label for="chmod-path">File or Directory Path</label>
+                    <input type="text" id="chmod-path" class="form-input" value="script.sh" placeholder="e.g. script.sh, ~/.ssh/id_ed25519">
                   </div>
-                  <button class="copy-btn" data-tool-copy id="chmod-copy" aria-label="Copy command">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                    <span>Copy</span>
-                  </button>
+                  <label class="checkbox-label" style="height:38px;padding:0 4px;"><input type="checkbox" id="chmod-recursive"> Recursive (<code>-R</code>)</label>
                 </div>
-                <pre><code><span id="chmod-command">chmod 755 script.sh</span></code></pre>
+              </div>
+
+              <div class="tool-split-output">
+                <div class="output-label">Computed Mode</div>
+                <div class="perm-readout">
+                  <span class="perm-octal" id="chmod-octal">0755</span>
+                  <span class="perm-symbolic" id="chmod-symbolic">rwxr-xr-x</span>
+                </div>
+                <div class="output-info" id="chmod-note">Standard for executable scripts and web directories.</div>
+                <div class="command-block">
+                  <div class="command-block-header">
+                    <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                    <span class="code-lang">bash</span>
+                    <div class="command-block-actions">
+                      <button type="button" class="copy-btn" data-tool-copy data-target="chmod-command" aria-label="Copy chmod command">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre><code id="chmod-command">chmod 755 script.sh</code></pre>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <!-- Crontab Schedule Builder -->
-          <div class="tool-card">
+          <!-- 2. crontab -->
+          <section class="tool-card span-2" id="crontab" aria-labelledby="cron-title">
             <div class="tool-header-block">
-              <div class="tool-icon">⏰</div>
+              <div class="tool-icon" aria-hidden="true">*/5</div>
               <div>
-                <h2 class="tool-title">Crontab Schedule Builder</h2>
-                <p class="tool-desc">Generate cron automation schedules with direct human-readable translation explanation.</p>
+                <h2 class="tool-title" id="cron-title">Crontab Schedule Builder</h2>
+                <p class="tool-desc">Visual 5-slot cron editor with inline syntax validation and plain-English preview.</p>
               </div>
             </div>
 
-            <div class="form-group" style="margin-top: var(--space-md)">
-              <label for="cron-preset">Quick Presets</label>
-              <select id="cron-preset" class="form-select">
-                <option value="custom">Custom Schedule</option>
-                <option value="* * * * *">Every Minute</option>
-                <option value="0 * * * *">Hourly</option>
-                <option value="0 0 * * *">Daily at Midnight</option>
-                <option value="0 0 * * 0">Weekly on Sundays</option>
-                <option value="0 0 1 * *">Monthly on the 1st</option>
-              </select>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cron-min">Minute</label>
-                <input type="text" id="cron-min" class="form-input" value="0">
-              </div>
-              <div class="form-group">
-                <label for="cron-hour">Hour</label>
-                <input type="text" id="cron-hour" class="form-input" value="2">
-              </div>
-              <div class="form-group">
-                <label for="cron-day">Day of Month</label>
-                <input type="text" id="cron-day" class="form-input" value="*">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cron-month">Month</label>
-                <input type="text" id="cron-month" class="form-input" value="*">
-              </div>
-              <div class="form-group" style="grid-column: span 2">
-                <label for="cron-weekday">Day of Week</label>
-                <select id="cron-weekday" class="form-select">
-                  <option value="*">Every Day (*)</option>
-                  <option value="1-5">Weekdays (Mon-Fri)</option>
-                  <option value="0">Sunday (0)</option>
-                  <option value="6">Saturday (6)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="cron-path">Script/Command to Run</label>
-              <input type="text" id="cron-path" class="form-input" value="/home/user/backup.sh">
-            </div>
-
-            <div class="output-box">
-              <div class="output-label">Cron Expression & Explanation</div>
-              <div class="output-info" id="cron-info">
-                Runs: <strong>At 02:00 AM, every day</strong>
-              </div>
-              <div class="command-block">
-                <div class="command-block-header">
-                  <div class="command-block-dots">
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                  </div>
-                  <button class="copy-btn" data-tool-copy id="cron-copy" aria-label="Copy command">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                    <span>Copy</span>
-                  </button>
+            <div class="tool-split">
+              <div class="tool-split-controls">
+                <div class="preset-row">
+                  <span class="preset-label">Presets</span>
+                  <button type="button" class="preset-btn" data-cron-preset="*/15 * * * *">Every 15m</button>
+                  <button type="button" class="preset-btn" data-cron-preset="0 * * * *">Hourly</button>
+                  <button type="button" class="preset-btn" data-cron-preset="0 2 * * *">Daily 2 AM</button>
+                  <button type="button" class="preset-btn" data-cron-preset="0 9 * * 1-5">Weekdays 9 AM</button>
+                  <button type="button" class="preset-btn" data-cron-preset="0 0 * * 0">Weekly Sun</button>
+                  <button type="button" class="preset-btn" data-cron-preset="0 0 1 * *">Monthly 1st</button>
                 </div>
-                <pre><code><span id="cron-command">0 2 * * 0 /home/user/backup.sh</span></code></pre>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cron-min">Minute (0–59)</label>
+                    <input type="text" id="cron-min" class="form-input" value="0" data-cron-slot="0">
+                  </div>
+                  <div class="form-group">
+                    <label for="cron-hour">Hour (0–23)</label>
+                    <input type="text" id="cron-hour" class="form-input" value="2" data-cron-slot="1">
+                  </div>
+                  <div class="form-group">
+                    <label for="cron-day">Day (1–31)</label>
+                    <input type="text" id="cron-day" class="form-input" value="*" data-cron-slot="2">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cron-month">Month (1–12)</label>
+                    <input type="text" id="cron-month" class="form-input" value="*" data-cron-slot="3">
+                  </div>
+                  <div class="form-group form-span-2">
+                    <label for="cron-weekday">Day of Week</label>
+                    <select id="cron-weekday" class="form-select" data-cron-slot="4">
+                      <option value="*">Every Day (*)</option>
+                      <option value="1-5">Weekdays (Mon–Fri)</option>
+                      <option value="0">Sunday (0)</option>
+                      <option value="1">Monday (1)</option>
+                      <option value="2">Tuesday (2)</option>
+                      <option value="3">Wednesday (3)</option>
+                      <option value="4">Thursday (4)</option>
+                      <option value="5">Friday (5)</option>
+                      <option value="6">Saturday (6)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="cron-path">Command / Script</label>
+                  <input type="text" id="cron-path" class="form-input" value="/home/ubuntu/backup.sh">
+                </div>
+
+                <div class="validation-msg" id="cron-error" role="alert" hidden></div>
+              </div>
+
+              <div class="tool-split-output">
+                <div class="output-label">Expression Slots</div>
+                <div class="cron-slots" aria-hidden="true">
+                  <div class="cron-slot" id="slot-0"><div class="cron-slot-val" id="slot-val-0">0</div><div class="cron-slot-name">MIN</div></div>
+                  <div class="cron-slot" id="slot-1"><div class="cron-slot-val" id="slot-val-1">2</div><div class="cron-slot-name">HOUR</div></div>
+                  <div class="cron-slot" id="slot-2"><div class="cron-slot-val" id="slot-val-2">*</div><div class="cron-slot-name">DAY</div></div>
+                  <div class="cron-slot" id="slot-3"><div class="cron-slot-val" id="slot-val-3">*</div><div class="cron-slot-name">MON</div></div>
+                  <div class="cron-slot" id="slot-4"><div class="cron-slot-val" id="slot-val-4">*</div><div class="cron-slot-name">DOW</div></div>
+                </div>
+                <div class="output-info" id="cron-info">Runs: <strong>At 02:00 AM, every day</strong></div>
+                <div class="command-block">
+                  <div class="command-block-header">
+                    <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                    <span class="code-lang">cron</span>
+                    <div class="command-block-actions">
+                      <button type="button" class="copy-btn" data-tool-copy data-target="cron-command" aria-label="Copy cron line">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre><code id="cron-command">0 2 * * * /home/ubuntu/backup.sh</code></pre>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <!-- Tar Archive Command Builder -->
-          <div class="tool-card">
+          <!-- 3. tar -->
+          <section class="tool-card span-2" id="tar" aria-labelledby="tar-title">
             <div class="tool-header-block">
-              <div class="tool-icon">📦</div>
+              <div class="tool-icon" aria-hidden="true">.gz</div>
               <div>
-                <h2 class="tool-title">tar Archiver Builder</h2>
-                <p class="tool-desc">Quickly construct tar commands to compress, decompress, or inspect files and folders.</p>
+                <h2 class="tool-title" id="tar-title">tar Archiver Builder</h2>
+                <p class="tool-desc">Create, extract, or list archives with a live breakdown of every flag.</p>
               </div>
             </div>
 
-            <div class="form-group" style="margin-top: var(--space-md)">
-              <label for="tar-action">What do you want to do?</label>
-              <select id="tar-action" class="form-select">
-                <option value="compress">Create Compressed Archive</option>
-                <option value="extract">Extract Archive</option>
-                <option value="list">List Archive Contents</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="tar-format">Archive Format</label>
-              <select id="tar-format" class="form-select">
-                <option value="gz">Gzip (.tar.gz / compressed)</option>
-                <option value="bz2">Bzip2 (.tar.bz2 / high compression)</option>
-                <option value="tar">Tar (.tar / uncompressed tape archive)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="tar-name">Archive Filename</label>
-              <input type="text" id="tar-name" class="form-input" value="backup.tar.gz">
-            </div>
-
-            <div id="tar-source-group" class="form-group">
-              <label for="tar-source">Source Directory/Files</label>
-              <input type="text" id="tar-source" class="form-input" value="/var/www/html">
-            </div>
-
-            <div class="output-box">
-              <div class="output-label">Command & Flag Explanation</div>
-              <div class="output-info" id="tar-info">
-                Flags: <strong>-czvf</strong> (c: create, z: gzip, v: verbose, f: file)
-              </div>
-              <div class="command-block">
-                <div class="command-block-header">
-                  <div class="command-block-dots">
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
+            <div class="tool-split">
+              <div class="tool-split-controls">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="tar-action">Action</label>
+                    <select id="tar-action" class="form-select">
+                      <option value="compress">Create Archive</option>
+                      <option value="extract">Extract Archive</option>
+                      <option value="list">List Contents</option>
+                    </select>
                   </div>
-                  <button class="copy-btn" data-tool-copy id="tar-copy" aria-label="Copy command">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                    <span>Copy</span>
-                  </button>
+                  <div class="form-group">
+                    <label for="tar-format">Compression</label>
+                    <select id="tar-format" class="form-select">
+                      <option value="gz">gzip (.tar.gz)</option>
+                      <option value="xz">xz (.tar.xz)</option>
+                      <option value="bz2">bzip2 (.tar.bz2)</option>
+                      <option value="tar">none (.tar)</option>
+                    </select>
+                  </div>
                 </div>
-                <pre><code><span id="tar-command">tar -czvf backup.tar.gz /var/www/html</span></code></pre>
+                <div class="form-group">
+                  <label for="tar-name">Archive Filename</label>
+                  <input type="text" id="tar-name" class="form-input" value="backup.tar.gz">
+                </div>
+                <div class="form-group" id="tar-source-group">
+                  <label for="tar-source">Source Path</label>
+                  <input type="text" id="tar-source" class="form-input" value="/var/www/html">
+                </div>
+              </div>
+
+              <div class="tool-split-output">
+                <div class="output-label">Flag Breakdown</div>
+                <div class="flag-chips" id="tar-chips"></div>
+                <div class="command-block">
+                  <div class="command-block-header">
+                    <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                    <span class="code-lang">bash</span>
+                    <div class="command-block-actions">
+                      <button type="button" class="copy-btn" data-tool-copy data-target="tar-command" aria-label="Copy tar command">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre><code id="tar-command">tar -czvf backup.tar.gz /var/www/html</code></pre>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <!-- Systemd Service Unit Generator -->
-          <div class="tool-card">
+          <!-- 4. systemd -->
+          <section class="tool-card span-2" id="systemd" aria-labelledby="systemd-title">
             <div class="tool-header-block">
-              <div class="tool-icon">⚙️</div>
+              <div class="tool-icon" aria-hidden="true">.svc</div>
               <div>
-                <h2 class="tool-title">Systemd Service Generator</h2>
-                <p class="tool-desc">Generate robust, production-grade systemd .service unit files with auto-restart and permissions.</p>
+                <h2 class="tool-title" id="systemd-title">Systemd Service Generator</h2>
+                <p class="tool-desc">Generate <code>.service</code> unit files from starter templates plus the enable command.</p>
               </div>
             </div>
 
-            <div class="form-row" style="margin-top: var(--space-md)">
-              <div class="form-group">
-                <label for="systemd-name">Service File Name</label>
-                <input type="text" id="systemd-name" class="form-input" value="myapp.service">
-              </div>
-              <div class="form-group" style="grid-column: span 2">
-                <label for="systemd-desc">Description</label>
-                <input type="text" id="systemd-desc" class="form-input" value="My Application Background Service">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="systemd-user">Run As User</label>
-                <input type="text" id="systemd-user" class="form-input" value="ubuntu">
-              </div>
-              <div class="form-group">
-                <label for="systemd-restart">Restart Policy</label>
-                <select id="systemd-restart" class="form-select">
-                  <option value="always">always (auto-heal crashes)</option>
-                  <option value="on-failure">on-failure (restart on error)</option>
-                  <option value="no">no (run once / manual)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="systemd-sec">Restart Delay</label>
-                <input type="text" id="systemd-sec" class="form-input" value="5s">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="systemd-dir">Working Directory</label>
-              <input type="text" id="systemd-dir" class="form-input" value="/home/ubuntu/myapp">
-            </div>
-
-            <div class="form-group">
-              <label for="systemd-exec">ExecStart (Execution Command)</label>
-              <input type="text" id="systemd-exec" class="form-input" value="/usr/bin/node /home/ubuntu/myapp/server.js">
-            </div>
-
-            <div class="form-group">
-              <label for="systemd-env">Environment Variable (Optional)</label>
-              <input type="text" id="systemd-env" class="form-input" value="" placeholder="e.g. NODE_ENV=production">
-            </div>
-
-            <div class="form-group">
-              <label for="systemd-after">Start After Dependencies</label>
-              <select id="systemd-after" class="form-select">
-                <option value="network.target">network.target (standard)</option>
-                <option value="network-online.target">network-online.target (requires full internet)</option>
-                <option value="docker.service">docker.service (requires Docker)</option>
-              </select>
-            </div>
-
-            <div class="output-box">
-              <div class="output-label">Generated /etc/systemd/system/ Unit File</div>
-              <div class="output-info" id="systemd-info">
-                Installs to <code>/etc/systemd/system/<span id="systemd-file-preview">myapp.service</span></code>
-              </div>
-              <div class="command-block">
-                <div class="command-block-header">
-                  <div class="command-block-dots">
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                  </div>
-                  <button class="copy-btn" data-tool-copy id="systemd-copy" aria-label="Copy unit file">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                    <span>Copy</span>
-                  </button>
+            <div class="tool-split">
+              <div class="tool-split-controls">
+                <div class="preset-row">
+                  <span class="preset-label">Templates</span>
+                  <button type="button" class="preset-btn" data-systemd-template="node">Node.js API</button>
+                  <button type="button" class="preset-btn" data-systemd-template="python">Python App</button>
+                  <button type="button" class="preset-btn" data-systemd-template="docker">Docker Compose</button>
+                  <button type="button" class="preset-btn" data-systemd-template="daemon">Binary Daemon</button>
                 </div>
-                <pre><code><span id="systemd-command"></span></code></pre>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="systemd-name">Service File</label>
+                    <input type="text" id="systemd-name" class="form-input" value="myapp.service">
+                  </div>
+                  <div class="form-group form-span-2">
+                    <label for="systemd-desc">Description</label>
+                    <input type="text" id="systemd-desc" class="form-input" value="My Application Background Service">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="systemd-user">Run As User</label>
+                    <input type="text" id="systemd-user" class="form-input" value="ubuntu">
+                  </div>
+                  <div class="form-group">
+                    <label for="systemd-restart">Restart Policy</label>
+                    <select id="systemd-restart" class="form-select">
+                      <option value="always">always</option>
+                      <option value="on-failure">on-failure</option>
+                      <option value="no">no</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="systemd-sec">Restart Delay</label>
+                    <input type="text" id="systemd-sec" class="form-input" value="5s">
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="systemd-dir">Working Directory</label>
+                    <input type="text" id="systemd-dir" class="form-input" value="/home/ubuntu/myapp">
+                  </div>
+                  <div class="form-group">
+                    <label for="systemd-after">After Dependency</label>
+                    <select id="systemd-after" class="form-select">
+                      <option value="network.target">network.target</option>
+                      <option value="network-online.target">network-online.target</option>
+                      <option value="docker.service">docker.service</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="systemd-exec">ExecStart</label>
+                  <input type="text" id="systemd-exec" class="form-input" value="/usr/bin/node /home/ubuntu/myapp/server.js">
+                </div>
+
+                <div class="form-group">
+                  <label for="systemd-env">Environment Variable (Optional)</label>
+                  <input type="text" id="systemd-env" class="form-input" value="" placeholder="e.g. NODE_ENV=production">
+                </div>
+              </div>
+
+              <div class="tool-split-output">
+                <div class="output-info">Save to <code>/etc/systemd/system/<span id="systemd-file-preview">myapp.service</span></code></div>
+                <div class="command-block">
+                  <div class="command-block-header">
+                    <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                    <span class="code-lang">ini</span>
+                    <div class="command-block-actions">
+                      <button type="button" class="copy-btn" data-tool-copy data-target="systemd-command" aria-label="Copy systemd unit file">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre><code id="systemd-command"></code></pre>
+                </div>
+                <div class="output-label" style="margin-top:4px;">Reload &amp; Enable</div>
+                <div class="command-block">
+                  <div class="command-block-header">
+                    <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                    <span class="code-lang">bash</span>
+                    <div class="command-block-actions">
+                      <button type="button" class="copy-btn" data-tool-copy data-target="systemd-enable-command" aria-label="Copy enable command">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre><code id="systemd-enable-command"></code></pre>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <!-- SSH Client Config Builder -->
-          <div class="tool-card">
+          <!-- 5. SSH -->
+          <section class="tool-card span-2" id="ssh" aria-labelledby="ssh-title">
             <div class="tool-header-block">
-              <div class="tool-icon">🔑</div>
+              <div class="tool-icon" aria-hidden="true">ssh</div>
               <div>
-                <h2 class="tool-title">SSH Client Config Builder</h2>
-                <p class="tool-desc">Create ~/.ssh/config shortcuts to connect to remote servers with simple nicknames.</p>
+                <h2 class="tool-title" id="ssh-title">SSH Client Config Builder</h2>
+                <p class="tool-desc">Create clean <code>~/.ssh/config</code> host aliases with key path, custom port, and keepalive.</p>
               </div>
             </div>
 
-            <div class="form-row" style="margin-top: var(--space-md)">
-              <div class="form-group">
-                <label for="ssh-alias">Host Nickname (Alias)</label>
-                <input type="text" id="ssh-alias" class="form-input" value="prod-vps">
-              </div>
-              <div class="form-group" style="grid-column: span 2">
-                <label for="ssh-host">HostName (IP or Domain)</label>
-                <input type="text" id="ssh-host" class="form-input" value="192.168.1.100">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="ssh-user">Remote Username</label>
-                <input type="text" id="ssh-user" class="form-input" value="ubuntu">
-              </div>
-              <div class="form-group">
-                <label for="ssh-port">SSH Port</label>
-                <input type="text" id="ssh-port" class="form-input" value="22">
-              </div>
-              <div class="form-group">
-                <label for="ssh-keepalive">KeepAlive (sec)</label>
-                <input type="text" id="ssh-keepalive" class="form-input" value="60">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="ssh-key">Private Key Path (IdentityFile)</label>
-              <input type="text" id="ssh-key" class="form-input" value="~/.ssh/id_ed25519">
-            </div>
-
-            <div class="form-group">
-              <label for="ssh-forward">Forward SSH Agent</label>
-              <select id="ssh-forward" class="form-select">
-                <option value="no">no (secure default)</option>
-                <option value="yes">yes (allow key forwarding)</option>
-              </select>
-            </div>
-
-            <div class="output-box">
-              <div class="output-label">Append to ~/.ssh/config &amp; Connect Command</div>
-              <div class="output-info" id="ssh-info">
-                Connect via: <code>ssh prod-vps</code>
-              </div>
-              <div class="command-block">
-                <div class="command-block-header">
-                  <div class="command-block-dots">
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
-                    <span class="command-block-dot"></span>
+            <div class="tool-split">
+              <div class="tool-split-controls">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ssh-alias">Alias</label>
+                    <input type="text" id="ssh-alias" class="form-input" value="prod-vps">
                   </div>
-                  <button class="copy-btn" data-tool-copy id="ssh-copy" aria-label="Copy config">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                    <span>Copy</span>
-                  </button>
+                  <div class="form-group form-span-2">
+                    <label for="ssh-host">HostName (IP or Domain)</label>
+                    <input type="text" id="ssh-host" class="form-input" value="192.168.1.100">
+                  </div>
                 </div>
-                <pre><code><span id="ssh-command"></span></code></pre>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ssh-user">Remote User</label>
+                    <input type="text" id="ssh-user" class="form-input" value="ubuntu">
+                  </div>
+                  <div class="form-group">
+                    <label for="ssh-port">Port</label>
+                    <input type="text" id="ssh-port" class="form-input" value="22">
+                  </div>
+                  <div class="form-group">
+                    <label for="ssh-keepalive">KeepAlive (s)</label>
+                    <input type="text" id="ssh-keepalive" class="form-input" value="60">
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ssh-key">IdentityFile (Key Path)</label>
+                    <input type="text" id="ssh-key" class="form-input" value="~/.ssh/id_ed25519">
+                  </div>
+                  <div class="form-group">
+                    <label for="ssh-forward">Forward SSH Agent</label>
+                    <select id="ssh-forward" class="form-select">
+                      <option value="no">no (recommended)</option>
+                      <option value="yes">yes (allow key forwarding)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="validation-msg" id="ssh-error" role="alert" hidden></div>
+              </div>
+
+              <div class="tool-split-output">
+                <div class="output-label">Append to ~/.ssh/config</div>
+                <div class="output-info" id="ssh-info">Connect via <code>ssh prod-vps</code></div>
+                <div class="command-block">
+                  <div class="command-block-header">
+                    <div class="command-block-dots" aria-hidden="true"><span class="command-block-dot"></span><span class="command-block-dot"></span><span class="command-block-dot"></span></div>
+                    <span class="code-lang">ssh_config</span>
+                    <div class="command-block-actions">
+                      <button type="button" class="copy-btn" data-tool-copy data-target="ssh-command" aria-label="Copy SSH config">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre><code id="ssh-command"></code></pre>
+                </div>
               </div>
             </div>
-          </div>
-
+          </section>
         </div>
       </div>
-      
-      <!-- Back to top -->
-      <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-      </button>
+
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <div class="footer-links">
+            <span><strong>TermTux</strong> — Linux Reference</span>
+            <a href="index.html">Home</a>
+            <a href="tools.html">Tools</a>
+            <a href="https://github.com/bholu2458/TermTux" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+          <div class="footer-shortcuts">
+            <span><kbd>Ctrl</kbd><kbd>K</kbd> Search</span>
+            <span><kbd>/</kbd> Quick find</span>
+          </div>
+        </div>
+      </footer>
     </main>
   </div>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+  </button>
 
   <nav class="bottom-nav" aria-label="Primary">
     <a href="index.html" class="bottom-nav-link" aria-label="Home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
       <span>Home</span>
     </a>
-    <button class="bottom-nav-link" data-open-index aria-label="Open chapter index">
+    <button type="button" class="bottom-nav-link" data-open-index aria-label="Open chapter index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-      <span>Index</span>
+      <span>Chapters</span>
     </button>
-    <a href="tools.html" class="bottom-nav-link" aria-label="Interactive tools">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path stroke-linecap="round" d="M19 12a7 7 0 01-.1 1.2l2 1.6-2 3.4-2.4-1a7 7 0 01-2 1.2L14 20h-4l-.5-2.6a7 7 0 01-2-1.2l-2.4 1-2-3.4 2-1.6A7 7 0 015 12a7 7 0 01.1-1.2l-2-1.6 2-3.4 2.4 1a7 7 0 012-1.2L10 4h4l.5 2.6a7 7 0 012 1.2l2.4-1 2 3.4-2 1.6c.06.4.1.8.1 1.2z"></path></svg>
+    <a href="tools.html" class="bottom-nav-link active" aria-label="Interactive tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path stroke-linecap="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4"></path></svg>
       <span>Tools</span>
     </a>
-    <button class="bottom-nav-link" data-focus-search aria-label="Search commands">
+    <button type="button" class="bottom-nav-link" data-open-palette="all" aria-label="Search commands">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
       <span>Search</span>
+    </button>
+    <button type="button" class="bottom-nav-link" data-open-palette="saved" aria-label="Saved guides">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      <span>Saved</span>
     </button>
   </nav>
 
   <script type="module" src="js/app.js"></script>
-  <script>
-    // ─── Chmod Permission Calculator Logic ───
-    const chmodCheckboxes = [
-      'chmod-ur', 'chmod-uw', 'chmod-ux',
-      'chmod-gr', 'chmod-gw', 'chmod-gx',
-      'chmod-or', 'chmod-ow', 'chmod-ox'
-    ];
-
-    function getChmodVal() {
-      const ur = document.getElementById('chmod-ur').checked ? 4 : 0;
-      const uw = document.getElementById('chmod-uw').checked ? 2 : 0;
-      const ux = document.getElementById('chmod-ux').checked ? 1 : 0;
-      const gr = document.getElementById('chmod-gr').checked ? 4 : 0;
-      const gw = document.getElementById('chmod-gw').checked ? 2 : 0;
-      const gx = document.getElementById('chmod-gx').checked ? 1 : 0;
-      const or = document.getElementById('chmod-or').checked ? 4 : 0;
-      const ow = document.getElementById('chmod-ow').checked ? 2 : 0;
-      const ox = document.getElementById('chmod-ox').checked ? 1 : 0;
-
-      const u = ur + uw + ux;
-      const g = gr + gw + gx;
-      const o = or + ow + ox;
-
-      const uStr = (ur ? 'r' : '-') + (uw ? 'w' : '-') + (ux ? 'x' : '-');
-      const gStr = (gr ? 'r' : '-') + (gw ? 'w' : '-') + (gx ? 'x' : '-');
-      const oStr = (or ? 'r' : '-') + (ow ? 'w' : '-') + (ox ? 'x' : '-');
-
-      return {
-        octal: `${u}${g}${o}`,
-        symbolic: uStr + gStr + oStr
-      };
-    }
-
-    function updateChmod() {
-      const res = getChmodVal();
-      const pathVal = document.getElementById('chmod-path').value.trim() || 'script.sh';
-      document.getElementById('chmod-info').innerHTML = `Octal: <strong>${res.octal}</strong> • Symbolic: <strong>${res.symbolic}</strong>`;
-      document.getElementById('chmod-command').textContent = `chmod ${res.octal} ${pathVal}`;
-    }
-
-    chmodCheckboxes.forEach(id => {
-      document.getElementById(id).addEventListener('change', updateChmod);
-    });
-    document.getElementById('chmod-path').addEventListener('input', updateChmod);
-
-    // ─── Crontab Builder Logic ───
-    const cronFields = ['cron-min', 'cron-hour', 'cron-day', 'cron-month', 'cron-weekday', 'cron-path'];
-    
-    function parseCronExplain(m, h, dom, mon, dow) {
-      if (m === '*' && h === '*' && dom === '*' && mon === '*' && dow === '*') {
-        return 'Runs every single minute';
-      }
-      
-      let explain = 'Runs: ';
-      
-      // Time parse
-      if (m === '0' && h === '0') {
-        explain += 'Daily at Midnight';
-      } else if (m === '0' && h === '*') {
-        explain += 'Hourly at minute 0';
-      } else if (m.startsWith('*/')) {
-        explain += `Every ${m.substring(2)} minutes`;
-      } else {
-        const minStr = m.padStart(2, '0');
-        const hr = parseInt(h);
-        if (!isNaN(hr)) {
-          const ampm = hr >= 12 ? 'PM' : 'AM';
-          const hr12 = (hr % 12 || 12).toString().padStart(2, '0');
-          explain += `At ${hr12}:${minStr} ${ampm}`;
-        } else {
-          explain += `At minute ${m} of every hour`;
-        }
-      }
-
-      // Weekday parse
-      if (dow === '1-5') {
-        explain += ', Monday through Friday';
-      } else if (dow === '0' || dow === '7') {
-        explain += ', only on Sunday';
-      } else if (dow === '6') {
-        explain += ', only on Saturday';
-      } else if (dow !== '*') {
-        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        explain += `, only on ${days[parseInt(dow)] || 'specified weekdays'}`;
-      } else {
-        explain += ', every day';
-      }
-
-      // Day of month / Month overrides
-      if (dom !== '*') {
-        explain += ` on day ${dom} of the month`;
-      }
-      if (mon !== '*') {
-        const months = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        explain += ` in ${months[parseInt(mon)] || 'specified months'}`;
-      }
-
-      return explain;
-    }
-
-    function updateCrontab() {
-      const m = document.getElementById('cron-min').value.trim() || '*';
-      const h = document.getElementById('cron-hour').value.trim() || '*';
-      const dom = document.getElementById('cron-day').value.trim() || '*';
-      const mon = document.getElementById('cron-month').value.trim() || '*';
-      const dow = document.getElementById('cron-weekday').value;
-      const pathVal = document.getElementById('cron-path').value.trim() || '/home/user/backup.sh';
-
-      const exp = `${m} ${h} ${dom} ${mon} ${dow}`;
-      const cronInfo = document.getElementById('cron-info');
-      const explained = parseCronExplain(m, h, dom, mon, dow);
-      if (explained.startsWith('Runs: ')) {
-        cronInfo.textContent = 'Runs: ';
-        const strong = document.createElement('strong');
-        strong.textContent = explained.slice(6);
-        cronInfo.appendChild(strong);
-      } else {
-        cronInfo.textContent = explained;
-      }
-      document.getElementById('cron-command').textContent = `${exp} ${pathVal}`;
-    }
-
-    document.getElementById('cron-preset').addEventListener('change', (e) => {
-      const val = e.target.value;
-      if (val !== 'custom') {
-        const parts = val.split(' ');
-        document.getElementById('cron-min').value = parts[0];
-        document.getElementById('cron-hour').value = parts[1];
-        document.getElementById('cron-day').value = parts[2];
-        document.getElementById('cron-month').value = parts[3];
-        document.getElementById('cron-weekday').value = parts[4];
-        updateCrontab();
-      }
-    });
-
-    cronFields.forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        document.getElementById('cron-preset').value = 'custom';
-        updateCrontab();
-      });
-      if (document.getElementById(id).tagName === 'SELECT') {
-        document.getElementById(id).addEventListener('change', () => {
-          document.getElementById('cron-preset').value = 'custom';
-          updateCrontab();
-        });
-      }
-    });
-
-    // ─── Tar Command Builder Logic ───
-    const tarFields = ['tar-action', 'tar-format', 'tar-name', 'tar-source'];
-
-    function updateTar() {
-      const action = document.getElementById('tar-action').value;
-      const format = document.getElementById('tar-format').value;
-      const name = document.getElementById('tar-name').value.trim() || 'backup.tar.gz';
-      const source = document.getElementById('tar-source').value.trim() || '/var/www/html';
-      const sourceGroup = document.getElementById('tar-source-group');
-
-      let flags = '-';
-      let explain = 'Flags: ';
-
-      if (action === 'compress') {
-        sourceGroup.style.display = 'flex';
-        flags += 'c';
-        explain += '<strong>-c</strong> (create archive) ';
-        if (format === 'gz') {
-          flags += 'z';
-          explain += '• <strong>-z</strong> (gzip compression) ';
-        } else if (format === 'bz2') {
-          flags += 'j';
-          explain += '• <strong>-j</strong> (bzip2 compression) ';
-        }
-        flags += 'vf';
-        explain += '• <strong>-v</strong> (verbose progress) • <strong>-f</strong> (filename)';
-        
-        document.getElementById('tar-command').textContent = `tar ${flags} ${name} ${source}`;
-      } else if (action === 'extract') {
-        sourceGroup.style.display = 'none';
-        flags += 'x';
-        explain += '<strong>-x</strong> (extract files) ';
-        if (format === 'gz') {
-          flags += 'z';
-          explain += '• <strong>-z</strong> (decompress gzip) ';
-        } else if (format === 'bz2') {
-          flags += 'j';
-          explain += '• <strong>-j</strong> (decompress bzip2) ';
-        }
-        flags += 'vf';
-        explain += '• <strong>-v</strong> (verbose) • <strong>-f</strong> (filename)';
-        
-        document.getElementById('tar-command').textContent = `tar ${flags} ${name}`;
-      } else {
-        sourceGroup.style.display = 'none';
-        flags += 't';
-        explain += '<strong>-t</strong> (list contents) ';
-        if (format === 'gz') {
-          flags += 'z';
-          explain += '• <strong>-z</strong> (gzip) ';
-        } else if (format === 'bz2') {
-          flags += 'j';
-          explain += '• <strong>-j</strong> (bzip2) ';
-        }
-        flags += 'f';
-        explain += '• <strong>-f</strong> (filename)';
-        
-        document.getElementById('tar-command').textContent = `tar ${flags} ${name}`;
-      }
-
-      document.getElementById('tar-info').innerHTML = explain;
-    }
-
-    // Auto-update filename extension based on format selector
-    document.getElementById('tar-format').addEventListener('change', (e) => {
-      const fmt = e.target.value;
-      let nameVal = document.getElementById('tar-name').value;
-      nameVal = nameVal.replace(/\.tar\.(gz|bz2)$/, '').replace(/\.tar$/, '');
-      if (fmt === 'gz') {
-        document.getElementById('tar-name').value = nameVal + '.tar.gz';
-      } else if (fmt === 'bz2') {
-        document.getElementById('tar-name').value = nameVal + '.tar.bz2';
-      } else {
-        document.getElementById('tar-name').value = nameVal + '.tar';
-      }
-      updateTar();
-    });
-
-    tarFields.forEach(id => {
-      document.getElementById(id).addEventListener('input', updateTar);
-      document.getElementById(id).addEventListener('change', updateTar);
-    });
-
-    // ─── Systemd Service Unit Generator Logic ───
-    const systemdFields = ['systemd-name', 'systemd-desc', 'systemd-user', 'systemd-restart', 'systemd-sec', 'systemd-dir', 'systemd-exec', 'systemd-env', 'systemd-after'];
-
-    function updateSystemd() {
-      let name = document.getElementById('systemd-name').value.trim() || 'myapp.service';
-      if (!name.endsWith('.service')) name += '.service';
-      const desc = document.getElementById('systemd-desc').value.trim() || 'My Application Background Service';
-      const user = document.getElementById('systemd-user').value.trim() || 'ubuntu';
-      const restart = document.getElementById('systemd-restart').value;
-      const sec = document.getElementById('systemd-sec').value.trim() || '5s';
-      const dir = document.getElementById('systemd-dir').value.trim() || '/home/ubuntu/myapp';
-      const exec = document.getElementById('systemd-exec').value.trim() || '/usr/bin/node /home/ubuntu/myapp/server.js';
-      const env = document.getElementById('systemd-env').value.trim();
-      const after = document.getElementById('systemd-after').value;
-
-      document.getElementById('systemd-file-preview').textContent = name;
-
-      const envLine = env ? `\nEnvironment=${env}` : '';
-      const unitContent = `[Unit]
-Description=${desc}
-After=${after}
-
-[Service]
-Type=simple
-User=${user}
-WorkingDirectory=${dir}
-ExecStart=${exec}
-Restart=${restart}
-RestartSec=${sec}${envLine}
-
-[Install]
-WantedBy=multi-user.target`;
-
-      document.getElementById('systemd-command').textContent = unitContent;
-    }
-
-    systemdFields.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('input', updateSystemd);
-        el.addEventListener('change', updateSystemd);
-      }
-    });
-
-    // ─── SSH Client Config Builder Logic ───
-    const sshFields = ['ssh-alias', 'ssh-host', 'ssh-user', 'ssh-port', 'ssh-keepalive', 'ssh-key', 'ssh-forward'];
-
-    function updateSsh() {
-      const alias = document.getElementById('ssh-alias').value.trim() || 'my-server';
-      const host = document.getElementById('ssh-host').value.trim() || '192.168.1.100';
-      const user = document.getElementById('ssh-user').value.trim() || 'ubuntu';
-      const port = document.getElementById('ssh-port').value.trim() || '22';
-      const keepalive = document.getElementById('ssh-keepalive').value.trim() || '60';
-      const key = document.getElementById('ssh-key').value.trim() || '~/.ssh/id_ed25519';
-      const forward = document.getElementById('ssh-forward').value;
-
-      const sshInfo = document.getElementById('ssh-info');
-      sshInfo.textContent = 'Connect via: ';
-      const sshCode = document.createElement('code');
-      sshCode.textContent = `ssh ${alias}`;
-      sshInfo.appendChild(sshCode);
-
-      const configContent = `Host ${alias}
-    HostName ${host}
-    User ${user}
-    Port ${port}
-    IdentityFile ${key}
-    ServerAliveInterval ${keepalive}
-    ForwardAgent ${forward}`;
-
-      document.getElementById('ssh-command').textContent = configContent;
-    }
-
-    sshFields.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('input', updateSsh);
-        el.addEventListener('change', updateSsh);
-      }
-    });
-
-    // ─── Setup Copy Actions for Generators (clipboard + execCommand fallback) ───
-    function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext !== false) {
-        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-      }
-      return Promise.resolve(fallbackCopy(text));
-    }
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-      try {
-        if (!document.execCommand('copy')) throw new Error('copy failed');
-      } finally {
-        document.body.removeChild(ta);
-      }
-    }
-    function setupCopy(btnId, commandSpanId) {
-      const btn = document.getElementById(btnId);
-      const span = document.getElementById(commandSpanId);
-      if (btn && span) {
-        btn.addEventListener('click', () => {
-          copyText(span.textContent)
-            .then(() => {
-              btn.classList.add('copied');
-              const spanText = btn.querySelector('span');
-              spanText.textContent = 'Copied!';
-              setTimeout(() => {
-                btn.classList.remove('copied');
-                spanText.textContent = 'Copy';
-              }, 2000);
-            })
-            .catch(err => {
-              console.error('Failed to copy text: ', err);
-              const spanText = btn.querySelector('span');
-              spanText.textContent = 'Failed';
-              setTimeout(() => { spanText.textContent = 'Copy'; }, 2000);
-            });
-        });
-      }
-    }
-
-    setupCopy('chmod-copy', 'chmod-command');
-    setupCopy('cron-copy', 'cron-command');
-    setupCopy('tar-copy', 'tar-command');
-    setupCopy('systemd-copy', 'systemd-command');
-    setupCopy('ssh-copy', 'ssh-command');
-
-    // Run updates on initial load
-    updateChmod();
-    updateCrontab();
-    updateTar();
-    updateSystemd();
-    updateSsh();
-  </script>
+  <script type="module" src="js/tools.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('Service Worker registered.'))
-          .catch(err => console.error('Service Worker registration failed:', err));
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW registration failed:', err));
       });
     }
   </script>
