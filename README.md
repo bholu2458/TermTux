@@ -24,7 +24,7 @@ TermTux uses a decoupled Single Page Application (SPA) structure:
 
 ```
 TermTux/
-├── content/              # Command database grouped by section (6 subfolders, 95 .md files)
+├── content/              # Command database grouped by section (6 subfolders, 9 software groups, 95 .md files)
 ├── css/                  # Styling modules (yaru-tokens, layout, components, animations)
 ├── js/
 │   ├── categories.js     # Registry mapping categories, descriptions, & search tags

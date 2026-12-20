@@ -317,7 +317,10 @@
       const visible = section.categories.slice(0, 5);
       const remaining = section.categories.length - visible.length;
       const topics = visible.map((c, i) => `<li><a class="section-topic-link" href="category.html?cat=${c.id}"><span><span class="section-topic-num">${String(i + 1).padStart(2, '0')}</span>${escapeHTML(c.title)}</span><span class="arrow" aria-hidden="true">›</span></a></li>`).join('');
-      const countLabel = `${section.categories.length} ${section.categories.length === 1 ? 'chapter' : 'chapters'}`;
+      const groupCount = new Set(section.categories.map(c => c.group).filter(Boolean)).size;
+      const countLabel = groupCount > 0
+        ? `${section.categories.length} chapters • ${groupCount} groups`
+        : `${section.categories.length} ${section.categories.length === 1 ? 'chapter' : 'chapters'}`;
       return `
         <article class="section-card fade-in-up stagger-${idx + 1}">
           <div class="section-card-head">

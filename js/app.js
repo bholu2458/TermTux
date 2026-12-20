@@ -252,9 +252,19 @@ function renderSidebar(filterQuery = '') {
 
   let shownCount = 0;
   sections.forEach(section => {
-    const indexed = section.categories.map((c, idx) => ({ c, num: String(idx + 1).padStart(2, '0') }));
+    const hasGroups = section.categories.some(c => Boolean(c.group));
+    const groupCounts = new Map();
+    const indexed = section.categories.map((c, idx) => {
+      if (hasGroups) {
+        const gKey = c.group || 'Other';
+        const nextNum = (groupCounts.get(gKey) || 0) + 1;
+        groupCounts.set(gKey, nextNum);
+        return { c, num: String(nextNum).padStart(2, '0') };
+      }
+      return { c, num: String(idx + 1).padStart(2, '0') };
+    });
     const matching = q
-      ? indexed.filter(({ c }) => `${c.title} ${c.description || ''} ${(c.tags || []).join(' ')}`.toLowerCase().includes(q))
+      ? indexed.filter(({ c }) => `${c.title} ${c.group || ''} ${c.description || ''} ${(c.tags || []).join(' ')}`.toLowerCase().includes(q))
       : indexed;
     if (q && matching.length === 0) return;
 
@@ -276,8 +286,13 @@ function renderSidebar(filterQuery = '') {
             <div class="nav-items" role="group" aria-label="${escapeHTML(section.title)} chapters">
     `;
 
+    let lastGroup = null;
     matching.forEach(({ c, num }) => {
       shownCount++;
+      if (hasGroups && c.group && c.group !== lastGroup) {
+        lastGroup = c.group;
+        html += `<div class="nav-subgroup-label">${escapeHTML(c.group)}</div>`;
+      }
       const starred = saved.includes(c.id);
       const isActive = activeId === c.id;
       html += `
@@ -530,6 +545,7 @@ function renderChapterMetaBar(category, section, readMin, blocksCount) {
 
   const saved = isBookmarked(category.id);
   const metaParts = [`<a class="meta-badge" href="category.html?section=${section.id}">${escapeHTML(section.title)}</a>`];
+  if (category.group) metaParts.push(`<span class="meta-group-badge">${escapeHTML(category.group)}</span>`);
   if (readMin != null) metaParts.push(`<span>~${readMin} min read</span>`);
   if (blocksCount != null && blocksCount > 0) metaParts.push(`<span>${blocksCount} code block${blocksCount === 1 ? '' : 's'}</span>`);
 
@@ -673,47 +689,99 @@ function renderSectionLanding(section) {
   if (bSection) bSection.textContent = 'Sections';
   if (bCategory) bCategory.textContent = section.title;
 
-  const renderCards = (query = '', savedOnly = false) => {
+  const hasGroups = section.categories.some(c => Boolean(c.group));
+  const groups = [];
+  if (hasGroups) {
+    const counts = new Map();
+    section.categories.forEach(c => {
+      const g = c.group || 'Other';
+      counts.set(g, (counts.get(g) || 0) + 1);
+    });
+    counts.forEach((count, label) => groups.push({ label, count }));
+  }
+
+  const cardMarkup = (c, num, saved) => {
+    const starred = saved.includes(c.id);
+    const topTags = (c.tags || []).slice(0, 3).map(t => `<span class="mini-tag">#${escapeHTML(t)}</span>`).join('');
+    return `
+      <a href="category.html?cat=${c.id}" class="category-card">
+        <div class="category-card-top">
+          <span class="category-card-meta">
+            <span class="category-num">${num}</span>
+            ${c.group ? `<span class="category-group-badge">${escapeHTML(c.group)}</span>` : ''}
+          </span>
+          <button type="button" class="card-star-btn ${starred ? 'active' : ''}" data-card-star="${c.id}" aria-label="${starred ? 'Remove bookmark' : 'Save chapter'}" aria-pressed="${starred}">
+            ${starred ? starFilledSvg : starSvg}
+          </button>
+        </div>
+        <h3>${escapeHTML(c.title)}</h3>
+        <p>${escapeHTML(c.description || '')}</p>
+        ${topTags ? `<div class="category-card-tags">${topTags}</div>` : ''}
+      </a>`;
+  };
+
+  const renderCards = (query = '', savedOnly = false, activeGroup = 'all') => {
     const q = query.trim().toLowerCase();
     const saved = getBookmarks();
-    const filtered = section.categories
-      .map((c, idx) => ({ c, num: String(idx + 1).padStart(2, '0') }))
-      .filter(({ c }) => {
-        if (savedOnly && !saved.includes(c.id)) return false;
-        if (!q) return true;
-        return `${c.title} ${c.description || ''} ${(c.tags || []).join(' ')}`.toLowerCase().includes(q);
-      });
+    const perGroupIdx = new Map();
+    const indexed = section.categories.map((c, idx) => {
+      if (hasGroups) {
+        const g = c.group || 'Other';
+        const nextNum = (perGroupIdx.get(g) || 0) + 1;
+        perGroupIdx.set(g, nextNum);
+        return { c, num: String(nextNum).padStart(2, '0') };
+      }
+      return { c, num: String(idx + 1).padStart(2, '0') };
+    });
+
+    const filtered = indexed.filter(({ c }) => {
+      if (savedOnly && !saved.includes(c.id)) return false;
+      if (hasGroups && activeGroup !== 'all' && (c.group || 'Other') !== activeGroup) return false;
+      if (!q) return true;
+      return `${c.title} ${c.group || ''} ${c.description || ''} ${(c.tags || []).join(' ')}`.toLowerCase().includes(q);
+    });
 
     const countEl = document.getElementById('sectionFilterCount');
     if (countEl) countEl.textContent = `${filtered.length} of ${section.categories.length} chapters`;
 
-    const grid = document.getElementById('sectionCardsGrid');
-    if (!grid) return;
+    const container = document.getElementById('sectionCardsContainer');
+    if (!container) return;
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="empty-state empty-span-full"><h3>No matching chapters</h3><p>Try a different keyword or clear the filter.</p></div>`;
+      container.innerHTML = `<div class="empty-state"><h3>No matching chapters</h3><p>Try a different keyword, group, or clear the filter.</p></div>`;
       return;
     }
 
-    grid.innerHTML = filtered.map(({ c, num }) => {
-      const starred = saved.includes(c.id);
-      const topTags = (c.tags || []).slice(0, 3).map(t => `<span class="mini-tag">#${escapeHTML(t)}</span>`).join('');
-      return `
-        <a href="category.html?cat=${c.id}" class="category-card">
-          <div class="category-card-top">
-            <span class="category-num">${num}</span>
-            <button type="button" class="card-star-btn ${starred ? 'active' : ''}" data-card-star="${c.id}" aria-label="${starred ? 'Remove bookmark' : 'Save chapter'}" aria-pressed="${starred}">
-              ${starred ? starFilledSvg : starSvg}
-            </button>
+    if (hasGroups && activeGroup === 'all') {
+      const grouped = new Map();
+      filtered.forEach(item => {
+        const g = item.c.group || 'Other';
+        if (!grouped.has(g)) grouped.set(g, []);
+        grouped.get(g).push(item);
+      });
+      container.innerHTML = Array.from(grouped.entries()).map(([label, items]) => `
+        <section class="section-group-block" aria-label="${escapeHTML(label)}">
+          <div class="section-group-head">
+            <h2>${escapeHTML(label)}</h2>
+            <span class="card-count">${items.length}</span>
           </div>
-          <h3>${escapeHTML(c.title)}</h3>
-          <p>${escapeHTML(c.description || '')}</p>
-          ${topTags ? `<div class="category-card-tags">${topTags}</div>` : ''}
-        </a>`;
-    }).join('');
+          <div class="category-list-grid">
+            ${items.map(({ c, num }) => cardMarkup(c, num, saved)).join('')}
+          </div>
+        </section>
+      `).join('');
+    } else {
+      container.innerHTML = `<div class="category-list-grid">${filtered.map(({ c, num }) => cardMarkup(c, num, saved)).join('')}</div>`;
+    }
   };
 
   if (mainContent) {
+    const groupChipsHtml = hasGroups ? `
+      <div class="section-group-chips" role="tablist" aria-label="Filter by category">
+        <button type="button" class="scope-chip active" data-group-chip="all" role="tab" aria-selected="true">All (${section.categories.length})</button>
+        ${groups.map(g => `<button type="button" class="scope-chip" data-group-chip="${escapeHTML(g.label)}" role="tab" aria-selected="false">${escapeHTML(g.label)} (${g.count})</button>`).join('')}
+      </div>` : '';
+
     mainContent.innerHTML = `
       <div class="section-header-card surface-hero">
         <div class="section-header-top">
@@ -728,23 +796,38 @@ function renderSectionLanding(section) {
           <button type="button" class="scope-chip" id="sectionSavedToggle" aria-pressed="false">Saved only</button>
           <span class="section-filter-count" id="sectionFilterCount">${section.categories.length} of ${section.categories.length} chapters</span>
         </div>
+        ${groupChipsHtml}
       </div>
-      <div class="category-list-grid" id="sectionCardsGrid"></div>
+      <div id="sectionCardsContainer"></div>
     `;
-    renderCards('', false);
 
+    let savedOnly = false;
+    let activeGroup = 'all';
     const filterInput = document.getElementById('sectionFilterInput');
     const savedToggle = document.getElementById('sectionSavedToggle');
-    let savedOnly = false;
-    if (filterInput) filterInput.addEventListener('input', () => renderCards(filterInput.value, savedOnly));
+    const rerender = () => renderCards(filterInput ? filterInput.value : '', savedOnly, activeGroup);
+    rerender();
+
+    if (filterInput) filterInput.addEventListener('input', rerender);
     if (savedToggle) {
       savedToggle.addEventListener('click', () => {
         savedOnly = !savedOnly;
         savedToggle.classList.toggle('active', savedOnly);
         savedToggle.setAttribute('aria-pressed', String(savedOnly));
-        renderCards(filterInput ? filterInput.value : '', savedOnly);
+        rerender();
       });
     }
+    mainContent.querySelectorAll('[data-group-chip]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeGroup = chip.getAttribute('data-group-chip') || 'all';
+        mainContent.querySelectorAll('[data-group-chip]').forEach(btn => {
+          const on = btn === chip;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-selected', String(on));
+        });
+        rerender();
+      });
+    });
   }
 }
 
@@ -1046,7 +1129,7 @@ async function renderPaletteResults() {
     pushGroup('Chapters', chapterMatches.slice(0, 8).map(({ c, s }) => ({
       href: `category.html?cat=${c.id}`,
       title: c.title,
-      subtitle: `${s.title} • ${c.description || ''}`,
+      subtitle: `${c.group ? `${s.title} • ${c.group}` : s.title} • ${c.description || ''}`,
       meta: saved.includes(c.id) ? 'Saved' : 'Guide',
       iconHtml: saved.includes(c.id) ? starFilledSvg : bookSvg
     })));
