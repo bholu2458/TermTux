@@ -1,4 +1,4 @@
-const CACHE_NAME = 'termtux-cache-v19';
+const CACHE_NAME = 'termtux-cache-v20';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -84,6 +84,14 @@ const PRECACHE_ASSETS = [
   './content/software-installation-guides/16-htop.md',
   './content/software-installation-guides/17-timeshift.md',
   './content/software-installation-guides/18-qdiskinfo.md',
+  './content/software-installation-guides/19-obsidian.md',
+  './content/software-installation-guides/20-bitwarden.md',
+  './content/software-installation-guides/21-localsend.md',
+  './content/software-installation-guides/22-mission-center.md',
+  './content/software-installation-guides/23-gparted.md',
+  './content/software-installation-guides/24-tailscale.md',
+  './content/software-installation-guides/25-kdenlive.md',
+  './content/software-installation-guides/26-inkscape.md',
   './content/developer-tools/01-python.md',
   './content/developer-tools/02-nodejs-npm.md',
   './content/developer-tools/03-git.md',
