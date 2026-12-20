@@ -1,4 +1,4 @@
-const CACHE_NAME = 'termtux-cache-v20';
+const CACHE_NAME = 'termtux-cache-v21';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -92,6 +92,14 @@ const PRECACHE_ASSETS = [
   './content/software-installation-guides/24-tailscale.md',
   './content/software-installation-guides/25-kdenlive.md',
   './content/software-installation-guides/26-inkscape.md',
+  './content/software-installation-guides/27-blender.md',
+  './content/software-installation-guides/28-audacity.md',
+  './content/software-installation-guides/29-handbrake.md',
+  './content/software-installation-guides/30-keepassxc.md',
+  './content/software-installation-guides/31-syncthing.md',
+  './content/software-installation-guides/32-rustdesk.md',
+  './content/software-installation-guides/33-signal.md',
+  './content/software-installation-guides/34-ruach.md',
   './content/developer-tools/01-python.md',
   './content/developer-tools/02-nodejs-npm.md',
   './content/developer-tools/03-git.md',

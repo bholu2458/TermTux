@@ -8,7 +8,7 @@ Visit the live site: **[https://termtux.pages.dev](https://termtux.pages.dev)**
 
 ## ⚡ Core Features
 
-- **990+ Shell Commands** organized systematically across **87 Chapters** in **6 Section Subfolders** (from basics to Docker, systemd, SSH, hardware stress testing, and troubleshooting).
+- **1,060+ Shell Commands** organized systematically across **95 Chapters** in **6 Section Subfolders** (from basics to Docker, systemd, SSH, hardware stress testing, and troubleshooting).
 - **Command Palette (`Ctrl+K` / `Cmd+K` / `/`):** Instant scoped fuzzy search across chapters, commands/headings, interactive tools, and saved guides, with keyboard navigation (`↑`/`↓`, `↵`, `Esc`).
 - **Bookmarks & Recently Viewed:** Save any guide (`Save` button or press `B`), filter saved chapters in the sidebar/section index, and jump back in from the home shelf (stored locally via `localStorage`).
 - **Docs Reader Experience:** Sticky desktop "On this page" table of contents with scroll-spy, reading time & block counts, copyable deep-link anchors, `Wrap` toggle on terminal code blocks, toast feedback, chapter keyboard shortcuts (`[` / `]`), and print stylesheet.
@@ -24,7 +24,7 @@ TermTux uses a decoupled Single Page Application (SPA) structure:
 
 ```
 TermTux/
-├── content/              # Command database grouped by section (6 subfolders, 87 .md files)
+├── content/              # Command database grouped by section (6 subfolders, 95 .md files)
 ├── css/                  # Styling modules (yaru-tokens, layout, components, animations)
 ├── js/
 │   ├── categories.js     # Registry mapping categories, descriptions, & search tags
