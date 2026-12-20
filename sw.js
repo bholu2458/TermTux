@@ -1,4 +1,4 @@
-const CACHE_NAME = 'termtux-cache-v22';
+const CACHE_NAME = 'termtux-cache-v23';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

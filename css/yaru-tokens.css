@@ -15,6 +15,7 @@
   --yaru-orange-border:    rgba(233, 84, 32, 0.28);
   --yaru-canonical-purple: #77216F;
   --yaru-purple-soft:      rgba(119, 33, 111, 0.10);
+  --on-accent:             #FFFFFF;
 
   /* ─── Light Theme Surfaces (Warm Paper) ─── */
   --bg-primary:            #FBFBF9;
@@ -67,6 +68,15 @@
   --code-command:          #79C0FF;
   --code-flag:             #F2CC60;
   --code-operator:         #FF9E7D;
+  --code-accent:           #FF865B;
+  --code-accent-soft:      rgba(240, 100, 53, 0.14);
+  --code-accent-border:    rgba(240, 100, 53, 0.35);
+  --code-error:            #F87171;
+  --code-error-soft:       rgba(248, 113, 113, 0.12);
+  --code-cmd-border:       rgba(121, 192, 255, 0.35);
+  --code-str-border:       rgba(126, 231, 135, 0.35);
+  --code-surface-subtle:   rgba(255, 255, 255, 0.02);
+  --code-surface-hover:    rgba(255, 255, 255, 0.05);
   --code-border:           #2C273B;
   --code-scrollbar:        #413B54;
   --code-copy-bg:          rgba(230, 225, 240, 0.08);
