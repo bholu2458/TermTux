@@ -96,7 +96,8 @@ const sections = [
       { id: 45, file: "14-qbittorrent.md", title: "qBittorrent", description: "Install qBittorrent — a clean, ad-free torrent client.", tags: ["qbittorrent", "torrent", "download", "p2p", "install"] },
       { id: 46, file: "15-flameshot.md", title: "Flameshot", description: "Install Flameshot — a powerful screenshot tool with annotation support.", tags: ["flameshot", "screenshot", "snipping-tool", "annotation", "install"] },
       { id: 47, file: "16-htop.md", title: "htop", description: "Install htop — an interactive, colorful process viewer.", tags: ["htop", "process", "task-manager", "monitor", "system", "install"] },
-      { id: 48, file: "17-timeshift.md", title: "Timeshift", description: "Install Timeshift — system backup and restore tool (HIGHLY RECOMMENDED!).", tags: ["timeshift", "backup", "restore", "snapshot", "system", "install", "safety"] }
+      { id: 48, file: "17-timeshift.md", title: "Timeshift", description: "Install Timeshift — system backup and restore tool (HIGHLY RECOMMENDED!).", tags: ["timeshift", "backup", "restore", "snapshot", "system", "install", "safety"] },
+      { id: 79, file: "18-qdiskinfo.md", title: "QDiskInfo", description: "Install QDiskInfo — an open-source CrystalDiskInfo alternative for checking SSD/HDD/NVMe S.M.A.R.T. health.", tags: ["qdiskinfo", "crystaldiskinfo", "disk", "ssd", "hdd", "nvme", "smart", "smartctl", "health", "temperature", "install"] }
     ]
   },
   {

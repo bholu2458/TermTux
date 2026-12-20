@@ -1,4 +1,4 @@
-const CACHE_NAME = 'termtux-cache-v18';
+const CACHE_NAME = 'termtux-cache-v19';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -83,6 +83,7 @@ const PRECACHE_ASSETS = [
   './content/software-installation-guides/15-flameshot.md',
   './content/software-installation-guides/16-htop.md',
   './content/software-installation-guides/17-timeshift.md',
+  './content/software-installation-guides/18-qdiskinfo.md',
   './content/developer-tools/01-python.md',
   './content/developer-tools/02-nodejs-npm.md',
   './content/developer-tools/03-git.md',

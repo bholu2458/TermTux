@@ -336,6 +336,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://termtux.pages.dev/category.html?cat=79</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://termtux.pages.dev/category.html?cat=49</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
