@@ -107,7 +107,7 @@ sudo apt install stacer
 
 These tools have their own full categories with detailed instructions:
 
-- **htop** → [Category 47: htop Guide](category.html#47)
-- **VLC** → [Category 36: VLC Media Player](category.html#36)
-- **GIMP** → [Category 37: GIMP Image Editor](category.html#37)
-- **Timeshift** → [Category 48: Timeshift System Restore](category.html#48)
+- **htop** → [Category 47: htop Guide](category.html?cat=47)
+- **VLC** → [Category 36: VLC Media Player](category.html?cat=36)
+- **GIMP** → [Category 37: GIMP Image Editor](category.html?cat=37)
+- **Timeshift** → [Category 48: Timeshift System Restore](category.html?cat=48)

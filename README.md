@@ -27,7 +27,7 @@ TermTux uses a decoupled Single Page Application (SPA) structure:
 
 ```
 TermTux/
-├── content/              # Command database (Individual Markdown files)
+├── content/              # Command database grouped by section (6 subfolders, 78 .md files)
 ├── css/                  # Styling modules (yaru-tokens, layout, components, animations)
 ├── js/
 │   ├── categories.js     # Registry mapping categories, descriptions, & search tags
@@ -41,8 +41,8 @@ TermTux/
 
 ### Content Pipeline
 To add or modify commands:
-1. **Add Markdown:** Create or edit a `.md` file inside the `content/` directory.
-2. **Register Entry:** Reference the file inside the central registry array in `js/categories.js` (specifying a unique ID, title, description, and tags). The custom markdown parser (`markdown-renderer.js`) handles rendering at runtime.
+1. **Add Markdown:** Create or edit a `.md` file inside the matching section subfolder under `content/<section-folder>/` (numbered per subfolder, e.g. `01-topic.md`).
+2. **Register Entry:** Reference the file inside that section in `js/categories.js` (unique `id`, `file`, `title`, `description`, `tags`). Update `sw.js` (`PRECACHE_ASSETS` + bump `CACHE_NAME`) and `sitemap.xml` (`?cat=<id>`). The custom markdown parser (`markdown-renderer.js`) handles rendering at runtime.
 
 ---
 

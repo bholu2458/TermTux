@@ -89,7 +89,7 @@ function slugifyText(s) {
 async function getEntriesFor(cat) {
   if (entryIndex.has(cat.id)) return entryIndex.get(cat.id);
   try {
-    const res = await fetch(`content/${cat.file}`);
+    const res = await fetch(cat.path);
     if (!res.ok) throw new Error('fetch failed');
     const md = (await res.text())
       .replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -281,7 +281,7 @@ async function handleRouting() {
       <div class="skeleton skeleton-block"></div>
     `;
     }
-    const response = await fetch(`content/${category.file}`);
+    const response = await fetch(category.path);
     if (!response.ok) throw new Error('Network response was not ok');
     const md = await response.text();
     if (mainContent) {
